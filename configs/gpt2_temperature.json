@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "target": {
+    "id": "openai-community/gpt2-large",
+    "revision": null
+  },
+  "draft": {
+    "id": "distilbert/distilgpt2",
+    "revision": null
+  },
+  "runtime": {
+    "device": "cuda:0",
+    "dtype": "float16",
+    "probability_dtype": "float32",
+    "attention_backend": "eager",
+    "batch_size": 1,
+    "cpu_threads": 4
+  },
+  "decoding": {
+    "target_temperature": 1.0,
+    "draft_temperatures": [
+      0.5,
+      0.75,
+      1.0,
+      1.25,
+      1.5
+    ],
+    "gammas": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "prompt_tokens": 128,
+    "new_tokens": 128,
+    "stop_on_eos": false
+  },
+  "data": {
+    "id": "Salesforce/wikitext",
+    "subset": "wikitext-2-raw-v1",
+    "revision": null,
+    "pilot_split": "train",
+    "calibration_split": "validation",
+    "evaluation_split": "test",
+    "pilot_articles": 4,
+    "calibration_articles": 12,
+    "evaluation_articles": 24
+  },
+  "experiment": {
+    "pilot_repetitions": 1,
+    "calibration_repetitions": 3,
+    "evaluation_repetitions": 3,
+    "master_seed": 20261120,
+    "bootstrap_resamples": 20000
+  }
+}
