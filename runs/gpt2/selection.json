@@ -1,0 +1,11 @@
+{
+  "adjusted": {
+    "tau": 1.0,
+    "gamma": 2
+  },
+  "equal": {
+    "tau": 1.0,
+    "gamma": 2
+  },
+  "calibration_digest": "dfd789c0c032595f3af4f496470548a33af5bbf83f74c385e69480afde722b6e"
+}

@@ -1,0 +1,28 @@
+{
+  "config_digest": "d6f3a1f22e00d3534d6b2615c9f999037362f83b5a28f993ed7331504bf0e84f",
+  "corpus_digest": "a52e55ae48bb342b6a85e2f9162ab6a20fd92bf604b161a86823021094224c41",
+  "code": {
+    "__init__.py": "f4fce77cfa68215682ec68c8b381384e1e0b7c72258f1b41fc9da41fb3fb2f39",
+    "__main__.py": "afd5ed38b3f0fe8c97c594360e2f1a5be65abcb75d4786efbccc9f868b936ed9",
+    "analysis.py": "216dd761913d30721ff59a80a9705600f47b42b3f380e92cfb4da4339b06b306",
+    "cache.py": "bf1b3684630b2a19f4fb93f135faeecb132ebb5d1c80b26ac4d5cfbcab58d818",
+    "config.py": "28f86a87eebbcbef2b05c2f2a44a587550b2140f1fad98cfa81d3a25c71771f4",
+    "data.py": "f47adf3d559828d133124d939cc0bcb98776cd0e736f3f5534bf2613c1a0411c",
+    "decoding.py": "f927d204deae8e108ab31c8c113c6f0bd8cd61cb96052b5f33e42a06ca425106",
+    "experiment.py": "5510df7c9b01efc9a732167e407ff1d8fa6f8fcf7caae7d17c6229b3b39321f9",
+    "measurement.py": "9a99a20618536b35e5eabfc105f4071598f79956a8e4c9dbe5a189a829ab0e43",
+    "models.py": "182b7b2934d3178ca8aa39e78608ef6d910887e700cb5845437cabf99fff72ff",
+    "overlap.py": "909a9a639d282bbc730fdecba58b0ca3da1f71cf8d9acb652da9069b98e1b8be",
+    "plotting.py": "11197a529c0cb14d8614aa811cc663ea9668b06018231136c691fd8bcc2ba8bd",
+    "sampling.py": "b102357be5bf4b29147068ceed30d5fbd7f410cec0febc9176420f40b289c45a",
+    "storage.py": "70cbdc5f50a75d505b74bd836b94c0075ac8d6c1ba210d387c1de5313be789bf"
+  },
+  "environment": {
+    "python": "3.12.3",
+    "torch": "2.15.0+cu132",
+    "transformers": "4.44.2",
+    "device": "cuda:0",
+    "gpu": "NVIDIA GeForce RTX 2060",
+    "threads": 4
+  }
+}

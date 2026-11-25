@@ -1,0 +1,6 @@
+{
+  "pilot_seconds": 161.98731038897677,
+  "estimated_calibration_seconds": 1457.885793500791,
+  "estimated_evaluation_seconds": 2915.771587001582,
+  "note": "Timing-only estimate; excludes loading, validation, diagnostics and drift"
+}

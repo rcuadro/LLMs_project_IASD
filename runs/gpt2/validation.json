@@ -1,0 +1,11 @@
+{
+  "sampling": {
+    "exact_fixtures": 4,
+    "max_empirical_error": 0.0030999958515167125,
+    "draws": 30000
+  },
+  "models": {
+    "max_probability_error": 0.0010265111923217773,
+    "tolerance": 0.005
+  }
+}

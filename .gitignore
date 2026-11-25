@@ -1,8 +1,8 @@
-resources
+
 models/
 __pycache__/
 .ipynb_checkpoints/
 .venv
 models
-runs/
+
 DISCARDED/
