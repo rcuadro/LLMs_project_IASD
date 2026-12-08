@@ -1,0 +1,9 @@
+{
+  "status": "complete",
+  "pid": 23588,
+  "timestamp": "2026-12-08T00:47:51.905249+00:00",
+  "completed": 204,
+  "expected": 204,
+  "selected_size": "16M",
+  "wall_seconds": 743.5589764240003
+}

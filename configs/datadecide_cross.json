@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "runtime": {
+    "device": "cuda:0",
+    "dtype": "float16",
+    "probability_dtype": "float32",
+    "attention_backend": "eager",
+    "batch_size": 1,
+    "cpu_threads": 4
+  },
+  "decoding": {
+    "target_temperature": 1.0,
+    "draft_temperatures": [
+      1.0
+    ],
+    "gammas": [
+      2
+    ],
+    "prompt_tokens": 128,
+    "new_tokens": 128,
+    "stop_on_eos": false
+  },
+  "data": {
+    "id": "Salesforce/wikitext",
+    "subset": "wikitext-2-raw-v1",
+    "revision": null,
+    "pilot_split": "train",
+    "calibration_split": "validation",
+    "evaluation_split": "test",
+    "pilot_articles": 4,
+    "calibration_articles": 12,
+    "evaluation_articles": 24
+  },
+  "experiment": {
+    "pilot_repetitions": 1,
+    "calibration_repetitions": 3,
+    "evaluation_repetitions": 3,
+    "master_seed": 20261207,
+    "bootstrap_resamples": 20000
+  },
+  "models": {
+    "target_D": {
+      "id": "allenai/DataDecide-dolma1_7-1B",
+      "revision": null
+    },
+    "target_C": {
+      "id": "allenai/DataDecide-c4-1B",
+      "revision": null
+    },
+    "draft_D": {
+      "id": "allenai/DataDecide-dolma1_7-150M",
+      "revision": null
+    },
+    "draft_C": {
+      "id": "allenai/DataDecide-c4-150M",
+      "revision": null
+    }
+  }
+}

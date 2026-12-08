@@ -1,0 +1,9 @@
+{
+  "max_error": 0.0020360946655273438,
+  "tolerance": 0.005,
+  "sampling": {
+    "exact_fixtures": 4,
+    "max_empirical_error": 0.0030999958515167125,
+    "draws": 30000
+  }
+}

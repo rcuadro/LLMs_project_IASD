@@ -1,0 +1,8 @@
+{
+  "status": "complete",
+  "returncode": 0,
+  "name": "datadecide",
+  "run": "/home/cuaro-loma/MASTER/LLM/LLMs_project_IASD/runs/datadecide-20261207T232149556572Z-244239",
+  "config": "/home/cuaro-loma/MASTER/LLM/LLMs_project_IASD/configs/datadecide_cross.json",
+  "python": "/home/cuaro-loma/MASTER/LLM/LLMs_project_IASD/.venv-datadecide/bin/python"
+}

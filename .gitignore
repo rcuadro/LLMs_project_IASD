@@ -6,3 +6,6 @@ __pycache__/
 models
 
 DISCARDED/
+
+.venv-datadecide/
+run.lock

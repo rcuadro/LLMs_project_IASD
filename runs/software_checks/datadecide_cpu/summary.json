@@ -1,0 +1,80 @@
+{
+  "status": "complete",
+  "articles": 3,
+  "latency_matched_vs_crossed": {
+    "D": {
+      "ratio": 1.2016958320852182,
+      "low": 1.0003416914207368,
+      "high": 1.3180743247716982
+    },
+    "C": {
+      "ratio": 1.4688877075823157,
+      "low": 1.328176878063633,
+      "high": 1.643863632059717
+    },
+    "G": {
+      "ratio": 1.3285918244528223,
+      "low": 1.2050254739434172,
+      "high": 1.471983167989316
+    }
+  },
+  "overlap_matched_difference": {
+    "mean": 0.4304407685995102,
+    "low": 0.3685876131057739,
+    "high": 0.496455118060112
+  },
+  "cells": [
+    {
+      "target": "D",
+      "draft": "D",
+      "speedup": {
+        "ratio": 0.8439347143799241,
+        "low": 0.8430147332081657,
+        "high": 0.8457326869894424
+      },
+      "overlap": 1.0000121196111043
+    },
+    {
+      "target": "D",
+      "draft": "C",
+      "speedup": {
+        "ratio": 0.702286462053799,
+        "low": 0.6395805739969807,
+        "high": 0.8454438060941849
+      },
+      "overlap": 0.6075710654258728
+    },
+    {
+      "target": "C",
+      "draft": "D",
+      "speedup": {
+        "ratio": 0.577496924633132,
+        "low": 0.5154034672307096,
+        "high": 0.6399887942909088
+      },
+      "overlap": 0.5315692921479543
+    },
+    {
+      "target": "C",
+      "draft": "C",
+      "speedup": {
+        "ratio": 0.8482781337601984,
+        "low": 0.8472530156180458,
+        "high": 0.8500183187970078
+      },
+      "overlap": 1.0000097751617432
+    }
+  ],
+  "peak_allocated_bytes": 0,
+  "draft_quality": {
+    "D": {
+      "mean_article_nll": 3.198939005533854,
+      "perplexity": 24.50651512169563
+    },
+    "C": {
+      "mean_article_nll": 3.206176280975342,
+      "perplexity": 24.684518875883313
+    }
+  },
+  "ci": "95% article-cluster bootstrap; secondary intervals pointwise"
+}

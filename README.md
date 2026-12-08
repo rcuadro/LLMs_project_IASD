@@ -1,4 +1,7 @@
-# Temperature-adjusted speculative decoding
+# Speculative decoding experiments
+
+For protected overnight execution of one or both studies, use
+`run_experiments.py` as described in **Unified launcher** below.
 
 Implement Algorithm 1 from Leviathan et al. with independent target/draft
  temperatures and measure overlap and latency. See
@@ -117,3 +120,116 @@ this study. Existing root scripts remain unchanged porting references; use the
 Include the mandatory AI-assistance disclosure in the course report. Report null
 results and slowdowns as well as gains; findings concern the tested implementation,
 corpus and hardware, not all inference engines.
+
+## Unified launcher: one or both experiments
+
+The supported campaign entry point is now `run_experiments.py`. The old
+`scripts/launch_experiment.py` forwards to the same protected interface.
+
+```bash
+# OLMo uses a separate environment because its dependencies require NumPy 1.x.
+# Run this once from the existing PyTorch-enabled project environment:
+.venv/bin/python scripts/setup_datadecide_env.py
+
+# Launch the new corpus study independently of the terminal:
+.venv/bin/python run_experiments.py --experiment datadecide --detach
+
+# Select temperature, or both sequentially on the same GPU:
+.venv/bin/python run_experiments.py --experiment temperature --force --detach
+.venv/bin/python run_experiments.py --experiment both --force --detach
+```
+
+Existing attempts (including the completed `runs/gpt2` study) block ordinary
+launches. `--force` always creates NEW timestamped/unique directories; it never
+overwrites or deletes earlier results. `--resume` selects the latest incomplete
+attempt and requires unchanged config, sources and runtime. It cannot be combined
+with `--force`. Completed attempts cannot resume. A global GPU lease prevents
+concurrent campaigns; each study also has its own exclusive lock. Hard-killed
+processes can leave locks; verify the recorded PID is gone before removing one.
+Never delete an active process's lock. SIGINT/failure leaves appended rows available
+for resumption; do not use `--force` if you want to reuse partial measurements.
+
+```bash
+.venv/bin/python run_experiments.py --experiment datadecide --resume --detach
+```
+
+The launcher prints the campaign log path and each result directory. Per-study
+`console.log` and `campaign.json` retain progress/failure status. Models download
+on first use; no full experiment runs merely by importing a module. Use
+`--datadecide-config path.json` or `--temperature-config path.json` for hardware
+and corpus limits configured BEFORE preparation. The default corpus study fixes
+gamma=2 and temperatures=1. It runs validation, pilot, calibration, evaluation,
+independent diagnostics, quality evaluation and final analysis; failures stop the
+campaign before starting another study. All four model weights can reside in CPU
+RAM, but only the active pair is placed on GPU. Transfers/warmup are outside timing.
+
+Structure:
+
+```text
+run_experiments.py                 # Selection, force/resume, detached launch
+scripts/coordinate_experiments.py  # Sequential supervision and logs
+experiments/temperature/run.py     # Existing temperature stage pipeline
+experiments/datadecide/run.py      # Corpus cross pipeline and persistence
+experiments/datadecide/adapter.py  # Official Ai2 OLMo adapter / padding semantics
+experiments/datadecide/analysis.py # Crossed contrasts and two matrices
+specdecode/                       # Shared generation, statistics, corpus, IO
+configs/datadecide_cross.json      # Four model IDs and fixed study settings
+```
+
+DataDecide outputs include raw phase measurements, validation, model/data/source
+identities, common-target histories and overlaps, independent held-out draft NLL,
+perplexity summaries, a separate profiler trace, `summary.json`/CSV and
+`corpus_cross.png`. Positive G means average matched-corpus latency advantage;
+the D and C row effects must also be inspected. One draft winning for both targets
+is not evidence that matching is beneficial. Prompt-bootstrap intervals do not
+capture model-training-seed uncertainty. These new measurements stay separate
+from the completed temperature experiment.
+
+An earlier GPU preflight detected a host driver mismatch (kernel module
+580.178.04 versus NVML 580.196). This was resolved before the current launch;
+CUDA and `nvidia-smi` now work. If it recurs, resolve the host driver issue
+(usually rebooting after the driver update) before the overnight command. The
+launcher refuses a CUDA run before reserving an attempt; it never silently moves
+the scientific experiment to CPU. `configs/datadecide_smoke.json` is an explicit
+small CPU/software-check configuration and is NOT the scientific study.
+
+## Definitive multidomain study (150M and 16M)
+
+```bash
+.venv/bin/python run_experiments.py --experiment multidomain --detach
+```
+
+This selects `configs/multidomain.json`: two targets, four drafts (Dolma/C4 at
+150M/16M), gamma 1/2/4/8, Wikipedia/web/Python. The nominal sample is fixed at
+3 pilot, 12 calibration and 48 evaluation documents per domain, with 1/2/3
+repetitions respectively: 17,442 benchmark generations in total. AR is measured
+once per target/document/repetition and reused across sizes and gamma.
+
+A separate 102-generation, eight-output-token smoke on pilot documents runs
+first. Failure prevents the full benchmark. Main output length is 128 tokens.
+Inactive models remain on CPU; only the active pair is on GPU. No time-based
+cutoff or automatic sample reduction applies. Calibration-only gamma choices,
+effective-length acceptance histograms, independent overlap/quality diagnostics,
+stratified bootstrap, summaries and speedup panels are saved in the new run.
+
+`both` now selects temperature plus this definitive multidomain study. The old
+`datadecide` option remains available for the preliminary single-domain gamma=2
+protocol. Previous attempts remain protected by the same force/resume rules.
+Install the updated `experiments/datadecide/requirements.txt` in the OLMo
+environment to include offline public-suffix grouping with tldextract.
+
+### Execution status: awaiting results (2026-12-08)
+
+The detached definitive study is running in
+`runs/multidomain-20261208T012213224881Z-0d2152/`. Its initial smoke passed
+all 102 generations, the 306-generation pilot completed, and calibration has
+started. Files committed from this directory are a partial snapshot, not final
+results; `campaign.json` and status files describe the launch machine at that
+snapshot and do not imply an active process on another checkout.
+
+The pilot took approximately 937 seconds for 306 generations, including
+placement overhead. Extrapolation gives approximately 14.6 hours for the full
+calibration/evaluation timing workload, plus independent diagnostics and analysis.
+Allow roughly 15–17 hours remaining as of 02:45 CET on December 8; this is an
+estimate, not a deadline or automatic stop. All 48 test documents per domain
+are retained. Final results and conclusions are pending.

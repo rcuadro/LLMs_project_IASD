@@ -1,0 +1,59 @@
+pilot 1/18
+pilot 2/18
+pilot 3/18
+pilot 4/18
+pilot 5/18
+pilot 6/18
+pilot 7/18
+pilot 8/18
+pilot 9/18
+pilot 10/18
+pilot 11/18
+pilot 12/18
+pilot 13/18
+pilot 14/18
+pilot 15/18
+pilot 16/18
+pilot 17/18
+pilot 18/18
+calibration 1/18
+calibration 2/18
+calibration 3/18
+calibration 4/18
+calibration 5/18
+calibration 6/18
+calibration 7/18
+calibration 8/18
+calibration 9/18
+calibration 10/18
+calibration 11/18
+calibration 12/18
+calibration 13/18
+calibration 14/18
+calibration 15/18
+calibration 16/18
+calibration 17/18
+calibration 18/18
+evaluation 1/18
+evaluation 2/18
+evaluation 3/18
+evaluation 4/18
+evaluation 5/18
+evaluation 6/18
+evaluation 7/18
+evaluation 8/18
+evaluation 9/18
+evaluation 10/18
+evaluation 11/18
+evaluation 12/18
+evaluation 13/18
+evaluation 14/18
+evaluation 15/18
+evaluation 16/18
+evaluation 17/18
+evaluation 18/18
+USDT:2026-12-07 23:42:49 819825:819825 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-07 23:42:50 819825:819825 SyncActivityProfilerHandler.cpp:46] profiler_stop
+ERROR:2026-12-07 23:42:50 819825:819825 DeviceProperties.cpp:56] gpuGetDeviceCount failed with code 804
+/home/cuaro-loma/MASTER/LLM/LLMs_project_IASD/.venv-datadecide/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "

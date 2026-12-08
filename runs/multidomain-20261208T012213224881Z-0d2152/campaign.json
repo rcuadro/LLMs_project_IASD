@@ -1,0 +1,8 @@
+{
+  "status": "running",
+  "pid": 30771,
+  "name": "multidomain",
+  "run": "/home/cuaro-loma/MASTER/LLM/LLMs_project_IASD/runs/multidomain-20261208T012213224881Z-0d2152",
+  "config": "/home/cuaro-loma/MASTER/LLM/LLMs_project_IASD/configs/multidomain.json",
+  "python": "/home/cuaro-loma/MASTER/LLM/LLMs_project_IASD/.venv-datadecide/bin/python"
+}

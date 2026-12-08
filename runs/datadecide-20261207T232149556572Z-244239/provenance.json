@@ -1,0 +1,101 @@
+{
+  "requested": {
+    "schema_version": 1,
+    "runtime": {
+      "device": "cuda:0",
+      "dtype": "float16",
+      "probability_dtype": "float32",
+      "attention_backend": "eager",
+      "batch_size": 1,
+      "cpu_threads": 4
+    },
+    "decoding": {
+      "target_temperature": 1.0,
+      "draft_temperatures": [
+        1.0
+      ],
+      "gammas": [
+        2
+      ],
+      "prompt_tokens": 128,
+      "new_tokens": 128,
+      "stop_on_eos": false
+    },
+    "data": {
+      "id": "Salesforce/wikitext",
+      "subset": "wikitext-2-raw-v1",
+      "revision": null,
+      "pilot_split": "train",
+      "calibration_split": "validation",
+      "evaluation_split": "test",
+      "pilot_articles": 4,
+      "calibration_articles": 12,
+      "evaluation_articles": 24
+    },
+    "experiment": {
+      "pilot_repetitions": 1,
+      "calibration_repetitions": 3,
+      "evaluation_repetitions": 3,
+      "master_seed": 20261207,
+      "bootstrap_resamples": 20000
+    },
+    "models": {
+      "target_D": {
+        "id": "allenai/DataDecide-dolma1_7-1B",
+        "revision": null
+      },
+      "target_C": {
+        "id": "allenai/DataDecide-c4-1B",
+        "revision": null
+      },
+      "draft_D": {
+        "id": "allenai/DataDecide-dolma1_7-150M",
+        "revision": null
+      },
+      "draft_C": {
+        "id": "allenai/DataDecide-c4-150M",
+        "revision": null
+      }
+    }
+  },
+  "source": {
+    "specdecode/__main__.py": "afd5ed38b3f0fe8c97c594360e2f1a5be65abcb75d4786efbccc9f868b936ed9",
+    "specdecode/cache.py": "bf1b3684630b2a19f4fb93f135faeecb132ebb5d1c80b26ac4d5cfbcab58d818",
+    "specdecode/decoding.py": "f927d204deae8e108ab31c8c113c6f0bd8cd61cb96052b5f33e42a06ca425106",
+    "specdecode/measurement.py": "9a99a20618536b35e5eabfc105f4071598f79956a8e4c9dbe5a189a829ab0e43",
+    "specdecode/models.py": "182b7b2934d3178ca8aa39e78608ef6d910887e700cb5845437cabf99fff72ff",
+    "specdecode/overlap.py": "909a9a639d282bbc730fdecba58b0ca3da1f71cf8d9acb652da9069b98e1b8be",
+    "specdecode/__init__.py": "f4fce77cfa68215682ec68c8b381384e1e0b7c72258f1b41fc9da41fb3fb2f39",
+    "specdecode/plotting.py": "11197a529c0cb14d8614aa811cc663ea9668b06018231136c691fd8bcc2ba8bd",
+    "specdecode/analysis.py": "216dd761913d30721ff59a80a9705600f47b42b3f380e92cfb4da4339b06b306",
+    "specdecode/data.py": "f47adf3d559828d133124d939cc0bcb98776cd0e736f3f5534bf2613c1a0411c",
+    "specdecode/experiment.py": "5510df7c9b01efc9a732167e407ff1d8fa6f8fcf7caae7d17c6229b3b39321f9",
+    "specdecode/storage.py": "70cbdc5f50a75d505b74bd836b94c0075ac8d6c1ba210d387c1de5313be789bf",
+    "specdecode/config.py": "28f86a87eebbcbef2b05c2f2a44a587550b2140f1fad98cfa81d3a25c71771f4",
+    "specdecode/sampling.py": "b102357be5bf4b29147068ceed30d5fbd7f410cec0febc9176420f40b289c45a",
+    "experiments/datadecide/run.py": "7ac2cf8a5fedd2bfe5957cbc38dd8f489afb51525cf8af8188e8b68cf21b15fb",
+    "experiments/datadecide/adapter.py": "efb839128184835efaf5a139bf921efbf77f20754c1a6b60f94fb3078d698135",
+    "experiments/datadecide/analysis.py": "48106e792eefb4ba841d21bf2bf756d6fd955f9075f3ee3362119760f44960ad"
+  },
+  "environment": {
+    "python": "3.12.3",
+    "torch": "2.15.0+cu132",
+    "transformers": "4.50.3",
+    "device": "cuda:0",
+    "gpu": "NVIDIA GeForce RTX 2060",
+    "threads": 4
+  },
+  "dependencies": {
+    "ai2-olmo": "0.6.0",
+    "numpy": "1.26.4",
+    "datasets": "3.6.0",
+    "huggingface-hub": "0.36.2"
+  },
+  "parameters": {
+    "target_D": 1279854592,
+    "target_C": 1279854592,
+    "draft_D": 190532352,
+    "draft_C": 190532352
+  },
+  "corpus_digest": "04c0cbf9936e13156261aada796d3599915fad2093d993ff714892a50f0149c1"
+}

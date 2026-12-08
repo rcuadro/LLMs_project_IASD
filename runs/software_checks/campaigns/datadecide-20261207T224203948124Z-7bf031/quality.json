@@ -1,0 +1,32 @@
+[
+  {
+    "draft": "D",
+    "doc_id": "56786afd2075d94bf5cc85ebe956ce69b4d6699270f3bd699572a909294d5b43",
+    "nll": 3.024064302444458
+  },
+  {
+    "draft": "D",
+    "doc_id": "ca51d0778318cb6c834776fac624148ee4d179295b9e65d9267e1e83d1f0cc91",
+    "nll": 3.4905102252960205
+  },
+  {
+    "draft": "D",
+    "doc_id": "a2d277c4fc319944edbd7d25bc3b57c4e85a62d197e4807774c6fc6aafde8f42",
+    "nll": 3.082242488861084
+  },
+  {
+    "draft": "C",
+    "doc_id": "56786afd2075d94bf5cc85ebe956ce69b4d6699270f3bd699572a909294d5b43",
+    "nll": 3.3004965782165527
+  },
+  {
+    "draft": "C",
+    "doc_id": "ca51d0778318cb6c834776fac624148ee4d179295b9e65d9267e1e83d1f0cc91",
+    "nll": 2.975569725036621
+  },
+  {
+    "draft": "C",
+    "doc_id": "a2d277c4fc319944edbd7d25bc3b57c4e85a62d197e4807774c6fc6aafde8f42",
+    "nll": 3.3424625396728516
+  }
+]

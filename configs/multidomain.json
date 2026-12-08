@@ -1,0 +1,51 @@
+{
+  "schema": 2,
+  "seed": 20261209,
+  "runtime": {
+    "device": "cuda:0",
+    "dtype": "float16",
+    "probability_dtype": "float32",
+    "attention_backend": "eager",
+    "batch_size": 1,
+    "cpu_threads": 4
+  },
+  "models": {
+    "target_D": {
+      "id": "allenai/DataDecide-dolma1_7-1B",
+      "revision": null
+    },
+    "target_C": {
+      "id": "allenai/DataDecide-c4-1B",
+      "revision": null
+    },
+    "draft150_D": {
+      "id": "allenai/DataDecide-dolma1_7-150M",
+      "revision": null
+    },
+    "draft150_C": {
+      "id": "allenai/DataDecide-c4-150M",
+      "revision": null
+    },
+    "draft16_D": {
+      "id": "allenai/DataDecide-dolma1_7-16M",
+      "revision": null
+    },
+    "draft16_C": {
+      "id": "allenai/DataDecide-c4-16M",
+      "revision": null
+    }
+  },
+  "tokens": 128,
+  "documents": {
+    "pilot": 3,
+    "calibration": 12,
+    "evaluation": 48
+  },
+  "repetitions": {
+    "pilot": 1,
+    "calibration": 2,
+    "evaluation": 3
+  },
+  "bootstrap": 20000,
+  "pool_documents": 1000
+}
