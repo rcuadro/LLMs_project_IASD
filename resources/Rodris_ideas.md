@@ -22,7 +22,7 @@ Besides, the amount of experimental data is abudant and more than sufficient (in
 Motivation is obviously there: inference times are a huge bottleneck in LLM systems, anything we can do to improve them is welcome. Also, hybrid systems where underused GPUs are taken advantage to speculatively decode queries can improve response times further when the system is not saturated
 
 ### Are you convinced by the results? Why?
-I am convinced, and think that they are very interesting. One caveat that isn't really mentioned much is the potential increase in memory usage by the smaller model, but I acknowledge that it is quite negligible when compared to the bigger one.
+I am convinced, and think that they are very interesting.
 
 
 ### Is the writing clear? Is the paper well structured?
