@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 import numpy as np
 import torch
-from test_experiment import TinyLM, Tokenizer
+from tests.helpers import TinyLM, Tokenizer
 from specdecode.decoding import Decoder
 from specdecode.config import validate,digest
 from specdecode.sampling import probabilities,validate_sampling
@@ -26,7 +26,7 @@ def tiny():
 
 class PackageTests(unittest.TestCase):
     def config(self):
-        c=json.loads(Path('configs/pythia_smoke.json').read_text());c['runtime']['device']='cpu'
+        c=json.loads(Path('runs/software_checks/pythia_smoke/config.json').read_text());c['runtime']['device']='cpu'
         return validate(c)
 
     def test_unequal_temperatures_joint(self):

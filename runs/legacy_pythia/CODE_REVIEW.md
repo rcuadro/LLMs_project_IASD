@@ -1,3 +1,8 @@
+> Historical review. Paths and decisions below describe the layout on
+> 2026-11-20, not the current interface. The old root scripts now live in
+> `source_snapshot/` in this archive; their duplicate root copies were removed.
+> See [current handoff](../../HANDOFF.md) for completed experiments.
+
 # Review of the existing implementation and results
 
 Update: the new modular implementation is now in `specdecode/`. This review
@@ -124,5 +129,5 @@ rerun on the large models during this documentation task.
 - New documents use relative links and clearly distinguish planned features
   from existing code. `DISCARDED/` is explicitly ignored by Git.
 
-See [EXPERIMENT_PROPOSAL.md](EXPERIMENT_PROPOSAL.md) for the scientific protocol
-and [archived implementation plan](DISCARDED/IMPLEMENTATION_PLAN.md) for the replacement design.
+See [EXPERIMENT_PROPOSAL.md](../../EXPERIMENT_PROPOSAL.md) for the scientific protocol
+and [archived implementation plan](../gpt2/design/IMPLEMENTATION_PLAN.md) for the replacement design.

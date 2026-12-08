@@ -1,0 +1,55 @@
+{
+  "gammas": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "contexts": [
+    64,
+    256
+  ],
+  "repetitions": 1,
+  "tokens": 8,
+  "temperature": 1.0,
+  "stop_on_eos": false,
+  "document_ids": [
+    "2a76b99165c3e5c824e9",
+    "7499d87421683f494136",
+    "5667cc73a7c638e3fb64"
+  ],
+  "seed": 20261119,
+  "primary_family": "8 speedup contrasts + 4 context interactions; two-sided Holm 0.05",
+  "duration_estimate_hours": 0.03543862005833135,
+  "planning": {
+    "pilot_documents": 3,
+    "excluded_from_main": true,
+    "target_relative_improvement": 0.05,
+    "power": 0.8,
+    "family_size": 12,
+    "conservative_required_documents_per_speedup": [
+      40,
+      1,
+      5173,
+      8911,
+      294,
+      255,
+      1154,
+      582
+    ],
+    "conservative_mde_per_speedup": [
+      0.19394691643906548,
+      0.023495955264646762,
+      6.583518672216854,
+      13.283123126212258,
+      0.6206466728771831,
+      0.5679881858712517,
+      1.603271635327995,
+      0.973017112966831
+    ],
+    "meets_min_documents": false,
+    "meets_5percent_power_all_speedups": false,
+    "caution": "Pilot-based approximation, not a guarantee; interactions are not power-targeted."
+  },
+  "created": "2026-11-19T23:04:18.986811+00:00"
+}

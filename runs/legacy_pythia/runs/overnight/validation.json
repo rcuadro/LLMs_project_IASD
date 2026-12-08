@@ -1,0 +1,12 @@
+{
+  "sampling": {
+    "exact_fixtures": 4,
+    "max_empirical_error": 0.0030999958515167125,
+    "draws": 30000
+  },
+  "models": {
+    "max_probability_error": 7.271766662597656e-06,
+    "greedy_equality": true
+  },
+  "timestamp": "2026-11-19T23:08:23.068500+00:00"
+}

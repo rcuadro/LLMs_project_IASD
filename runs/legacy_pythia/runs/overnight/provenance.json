@@ -1,0 +1,36 @@
+{
+  "config": {
+    "hours": 8.0,
+    "tokens": 256,
+    "repetitions": 3,
+    "pilot_documents": 6,
+    "seed": 20261119,
+    "documents": null,
+    "min_documents": 64,
+    "max_documents": 512
+  },
+  "environment": {
+    "target": "EleutherAI/pythia-410m",
+    "draft": "EleutherAI/pythia-70m",
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 2060",
+    "python": "3.12.3",
+    "torch": "2.15.0+cu132",
+    "transformers": "4.44.2",
+    "dtype": "torch.float32",
+    "revisions": {
+      "EleutherAI/pythia-410m": "9879c9b5f8bea9051dcb0e68dff21493d67e9d4f",
+      "EleutherAI/pythia-70m": "a39f36b100fe8a5377810d56c3f4789b9c53ac42"
+    },
+    "cpu": 16,
+    "torch_threads": 4,
+    "tf32": false
+  },
+  "code": {
+    "speculative_backend.py": "b157c29c19b99b22c6d3117940b5932291c4c0ce6aae9154bd26573cfd01e6cb",
+    "experiment_data.py": "22a2afd88694bbd27a50013fe2882f2ce658dd966b451764777ce53df5832741",
+    "run_experiment.py": "cb22947befd3acb39d85e09badda1445bd5e24a95d122b952612625fcb3181a3",
+    "analyze_experiment.py": "3b8e49c93acc44e5d6c4c0b02169f72fa06a335ed66231579e42c8a1f8e8b740"
+  },
+  "dataset_revision": "b08601e04326c79dfdd32d625aee71d232d685c3"
+}

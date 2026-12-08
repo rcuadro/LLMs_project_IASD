@@ -1,0 +1,1010 @@
+[
+  {
+    "doc_id": "9aace316525904fbf74799e170bbbb24edc14000be5e30dc0d94cb79db15ac04",
+    "domain": "wiki",
+    "size": "150M",
+    "draft": "D",
+    "nll": 3.7234296798706055
+  },
+  {
+    "doc_id": "4fb554b2b4cadb52268aad1ec29e23074f87eebf2d35d3ecd8b3bd853b8a17ef",
+    "domain": "wiki",
+    "size": "150M",
+    "draft": "D",
+    "nll": 3.7836077213287354
+  },
+  {
+    "doc_id": "e973810499594530c7b4dad0550ea5bff178f5afd97315d1cb1b506be5daa4de",
+    "domain": "wiki",
+    "size": "150M",
+    "draft": "D",
+    "nll": 3.630232572555542
+  },
+  {
+    "doc_id": "f99f53a555ff540cda96e0625a40eaaca96ec5a9ceb4efd6025340b057e674ab",
+    "domain": "wiki",
+    "size": "150M",
+    "draft": "D",
+    "nll": 3.245516777038574
+  },
+  {
+    "doc_id": "8724b6e43f54a0db3533c1375f23b288148ae969e7a6aeafebe63fa2ab2225fd",
+    "domain": "wiki",
+    "size": "150M",
+    "draft": "D",
+    "nll": 3.398224115371704
+  },
+  {
+    "doc_id": "6de627351ea0d496f93a4d73c2890d69aa63af60b569e9f15c2c2836d32272ed",
+    "domain": "wiki",
+    "size": "150M",
+    "draft": "D",
+    "nll": 3.2899045944213867
+  },
+  {
+    "doc_id": "71a1c44ca3637c5661fd7f62e2fe4360daafee350ace978b43b35202f7e3b699",
+    "domain": "wiki",
+    "size": "150M",
+    "draft": "D",
+    "nll": 3.994746208190918
+  },
+  {
+    "doc_id": "5e1716e5c863c274da4135418de58facfbd32519ecb86685d1aa9f6e57266859",
+    "domain": "wiki",
+    "size": "150M",
+    "draft": "D",
+    "nll": 2.5519697666168213
+  },
+  {
+    "doc_id": "6f22ba25e3bd00f2b90d110e3a076f778cd096285b9e070912fe2471a95c6a21",
+    "domain": "wiki",
+    "size": "150M",
+    "draft": "D",
+    "nll": 3.075361728668213
+  },
+  {
+    "doc_id": "6c00fc0824de97f0f71d10b55ad0ceda898ac76e03be3a9a82dc0a3bc88607b6",
+    "domain": "wiki",
+    "size": "150M",
+    "draft": "D",
+    "nll": 3.816314220428467
+  },
+  {
+    "doc_id": "fcfc41a80a27aadf02d282fc2c351617c2ce0255a58dbde55531ca5056907557",
+    "domain": "wiki",
+    "size": "150M",
+    "draft": "D",
+    "nll": 3.54595947265625
+  },
+  {
+    "doc_id": "4a4ffbf54361ea0dbb661f776c83daa828523bc20d3eb02a73238ce678cf236a",
+    "domain": "wiki",
+    "size": "150M",
+    "draft": "D",
+    "nll": 3.3754196166992188
+  },
+  {
+    "doc_id": "0a7aeb96d4aae6edd1601887ebaa7eebb056620e49d8e21372bbe5b436956a14",
+    "domain": "web",
+    "size": "150M",
+    "draft": "D",
+    "nll": 3.1838431358337402
+  },
+  {
+    "doc_id": "68202e40852fa70550ddda00269aa85b090d4b958138e223b4893c5daea8095d",
+    "domain": "web",
+    "size": "150M",
+    "draft": "D",
+    "nll": 3.225229501724243
+  },
+  {
+    "doc_id": "bb59f98a465b3c0eb07289facc412b880d23bbbb9ba6ee21da497d32b49ae9ce",
+    "domain": "web",
+    "size": "150M",
+    "draft": "D",
+    "nll": 2.978140115737915
+  },
+  {
+    "doc_id": "6a5d6bbc225fbbb888679fca97a0473add89353761f76b2677769fdcde2a0eed",
+    "domain": "web",
+    "size": "150M",
+    "draft": "D",
+    "nll": 2.9142160415649414
+  },
+  {
+    "doc_id": "779b8634f39381a0f440a331521a248460d6ba0191b5a322a53dba2b71249a93",
+    "domain": "web",
+    "size": "150M",
+    "draft": "D",
+    "nll": 3.6990833282470703
+  },
+  {
+    "doc_id": "c16257270c3c4736223c8fee263d1989de207d1ddea66c1ad18234ee472782af",
+    "domain": "web",
+    "size": "150M",
+    "draft": "D",
+    "nll": 2.6472630500793457
+  },
+  {
+    "doc_id": "f553779ef7323e37167aaec089547029a777655af7d686e07ba47468aec4d651",
+    "domain": "web",
+    "size": "150M",
+    "draft": "D",
+    "nll": 2.779165744781494
+  },
+  {
+    "doc_id": "e8eeff42e71c6352927cffc7f0b62fe7da928c475c40888b72235013146dd4e2",
+    "domain": "web",
+    "size": "150M",
+    "draft": "D",
+    "nll": 1.2821273803710938
+  },
+  {
+    "doc_id": "db2a379563136eb125e6c23a2dd6ba555d629608de52e265d06e917d35ae836e",
+    "domain": "web",
+    "size": "150M",
+    "draft": "D",
+    "nll": 4.394565105438232
+  },
+  {
+    "doc_id": "dc18f325ce447bbc976a0a58bab75cddecda8eeac8b831fb0d6cf26787ca024e",
+    "domain": "web",
+    "size": "150M",
+    "draft": "D",
+    "nll": 3.0992751121520996
+  },
+  {
+    "doc_id": "4d84109bac956762497f366c4644d4f491b915f04ca98b00cfa1cda7d7a53509",
+    "domain": "web",
+    "size": "150M",
+    "draft": "D",
+    "nll": 2.825429916381836
+  },
+  {
+    "doc_id": "2732b3d9640149ed3141bc0c6d6e16785a68c7ed63a8a9882d5921d2ef800a3f",
+    "domain": "web",
+    "size": "150M",
+    "draft": "D",
+    "nll": 3.097369432449341
+  },
+  {
+    "doc_id": "91d1846972dd3ebb81293e2997c191734011c61dc28ef6e32fb2cec5c3338ef6",
+    "domain": "code",
+    "size": "150M",
+    "draft": "D",
+    "nll": 2.512050151824951
+  },
+  {
+    "doc_id": "ff99c1853b85c827570000033b8e6dbedb3f2bf7603aca5bca458739f32333f3",
+    "domain": "code",
+    "size": "150M",
+    "draft": "D",
+    "nll": 2.2199950218200684
+  },
+  {
+    "doc_id": "2b8f4a5a97de620f66c5b5fb8308e29c085b4a6478c3065f9f67feb166f764b2",
+    "domain": "code",
+    "size": "150M",
+    "draft": "D",
+    "nll": 0.5947288274765015
+  },
+  {
+    "doc_id": "29cbff699ea223d09a0f011c6c2ac434b11e10dd2f3e255f1970983c6de7030a",
+    "domain": "code",
+    "size": "150M",
+    "draft": "D",
+    "nll": 1.2798726558685303
+  },
+  {
+    "doc_id": "24b269e30c82b3a44ac89c6567eee91e7a079cff07d49a6af63cadb5a6c6ce7a",
+    "domain": "code",
+    "size": "150M",
+    "draft": "D",
+    "nll": 3.038114070892334
+  },
+  {
+    "doc_id": "ae40bfe6c19d15251ddb10f071f57089008f866b94c07982f5d9d352bec1240d",
+    "domain": "code",
+    "size": "150M",
+    "draft": "D",
+    "nll": 2.5228312015533447
+  },
+  {
+    "doc_id": "baac3cb6b86f72df32cedcfcff9dafff082026c8c1a0e8b7486121b367e4e7d7",
+    "domain": "code",
+    "size": "150M",
+    "draft": "D",
+    "nll": 2.1902554035186768
+  },
+  {
+    "doc_id": "ecc031a3e0647dac74e6eb521cb9f9659dc8115b0d04c16c6603df638a777ca3",
+    "domain": "code",
+    "size": "150M",
+    "draft": "D",
+    "nll": 2.6002628803253174
+  },
+  {
+    "doc_id": "bee9a63b6e5030eaffbdab451f95fd537da4b8f56c2e4a4fa34c2e05693c7f22",
+    "domain": "code",
+    "size": "150M",
+    "draft": "D",
+    "nll": 1.6450867652893066
+  },
+  {
+    "doc_id": "f41463ac708f3c5d647225215f6d919c492c6d7dbeaccc1b4b992b9b6534b494",
+    "domain": "code",
+    "size": "150M",
+    "draft": "D",
+    "nll": 1.1489551067352295
+  },
+  {
+    "doc_id": "9adf59c1f8cf24d7341514ec5525a7fd703bd3aa82eeb5655d83dc63a5379e94",
+    "domain": "code",
+    "size": "150M",
+    "draft": "D",
+    "nll": 1.5531721115112305
+  },
+  {
+    "doc_id": "f7923fd5462c8b182271db108f9be65e7445900f86cd4d043ca841aebd750110",
+    "domain": "code",
+    "size": "150M",
+    "draft": "D",
+    "nll": 0.9763860702514648
+  },
+  {
+    "doc_id": "9aace316525904fbf74799e170bbbb24edc14000be5e30dc0d94cb79db15ac04",
+    "domain": "wiki",
+    "size": "150M",
+    "draft": "C",
+    "nll": 3.837320566177368
+  },
+  {
+    "doc_id": "4fb554b2b4cadb52268aad1ec29e23074f87eebf2d35d3ecd8b3bd853b8a17ef",
+    "domain": "wiki",
+    "size": "150M",
+    "draft": "C",
+    "nll": 3.866421699523926
+  },
+  {
+    "doc_id": "e973810499594530c7b4dad0550ea5bff178f5afd97315d1cb1b506be5daa4de",
+    "domain": "wiki",
+    "size": "150M",
+    "draft": "C",
+    "nll": 3.854170799255371
+  },
+  {
+    "doc_id": "f99f53a555ff540cda96e0625a40eaaca96ec5a9ceb4efd6025340b057e674ab",
+    "domain": "wiki",
+    "size": "150M",
+    "draft": "C",
+    "nll": 3.4525156021118164
+  },
+  {
+    "doc_id": "8724b6e43f54a0db3533c1375f23b288148ae969e7a6aeafebe63fa2ab2225fd",
+    "domain": "wiki",
+    "size": "150M",
+    "draft": "C",
+    "nll": 3.428950309753418
+  },
+  {
+    "doc_id": "6de627351ea0d496f93a4d73c2890d69aa63af60b569e9f15c2c2836d32272ed",
+    "domain": "wiki",
+    "size": "150M",
+    "draft": "C",
+    "nll": 3.132819175720215
+  },
+  {
+    "doc_id": "71a1c44ca3637c5661fd7f62e2fe4360daafee350ace978b43b35202f7e3b699",
+    "domain": "wiki",
+    "size": "150M",
+    "draft": "C",
+    "nll": 4.123125076293945
+  },
+  {
+    "doc_id": "5e1716e5c863c274da4135418de58facfbd32519ecb86685d1aa9f6e57266859",
+    "domain": "wiki",
+    "size": "150M",
+    "draft": "C",
+    "nll": 2.9291672706604004
+  },
+  {
+    "doc_id": "6f22ba25e3bd00f2b90d110e3a076f778cd096285b9e070912fe2471a95c6a21",
+    "domain": "wiki",
+    "size": "150M",
+    "draft": "C",
+    "nll": 3.4078292846679688
+  },
+  {
+    "doc_id": "6c00fc0824de97f0f71d10b55ad0ceda898ac76e03be3a9a82dc0a3bc88607b6",
+    "domain": "wiki",
+    "size": "150M",
+    "draft": "C",
+    "nll": 4.041778564453125
+  },
+  {
+    "doc_id": "fcfc41a80a27aadf02d282fc2c351617c2ce0255a58dbde55531ca5056907557",
+    "domain": "wiki",
+    "size": "150M",
+    "draft": "C",
+    "nll": 3.683917284011841
+  },
+  {
+    "doc_id": "4a4ffbf54361ea0dbb661f776c83daa828523bc20d3eb02a73238ce678cf236a",
+    "domain": "wiki",
+    "size": "150M",
+    "draft": "C",
+    "nll": 3.653721809387207
+  },
+  {
+    "doc_id": "0a7aeb96d4aae6edd1601887ebaa7eebb056620e49d8e21372bbe5b436956a14",
+    "domain": "web",
+    "size": "150M",
+    "draft": "C",
+    "nll": 2.9407501220703125
+  },
+  {
+    "doc_id": "68202e40852fa70550ddda00269aa85b090d4b958138e223b4893c5daea8095d",
+    "domain": "web",
+    "size": "150M",
+    "draft": "C",
+    "nll": 3.242898464202881
+  },
+  {
+    "doc_id": "bb59f98a465b3c0eb07289facc412b880d23bbbb9ba6ee21da497d32b49ae9ce",
+    "domain": "web",
+    "size": "150M",
+    "draft": "C",
+    "nll": 3.071135997772217
+  },
+  {
+    "doc_id": "6a5d6bbc225fbbb888679fca97a0473add89353761f76b2677769fdcde2a0eed",
+    "domain": "web",
+    "size": "150M",
+    "draft": "C",
+    "nll": 2.935372829437256
+  },
+  {
+    "doc_id": "779b8634f39381a0f440a331521a248460d6ba0191b5a322a53dba2b71249a93",
+    "domain": "web",
+    "size": "150M",
+    "draft": "C",
+    "nll": 3.7304232120513916
+  },
+  {
+    "doc_id": "c16257270c3c4736223c8fee263d1989de207d1ddea66c1ad18234ee472782af",
+    "domain": "web",
+    "size": "150M",
+    "draft": "C",
+    "nll": 2.4218380451202393
+  },
+  {
+    "doc_id": "f553779ef7323e37167aaec089547029a777655af7d686e07ba47468aec4d651",
+    "domain": "web",
+    "size": "150M",
+    "draft": "C",
+    "nll": 2.521043062210083
+  },
+  {
+    "doc_id": "e8eeff42e71c6352927cffc7f0b62fe7da928c475c40888b72235013146dd4e2",
+    "domain": "web",
+    "size": "150M",
+    "draft": "C",
+    "nll": 1.2446789741516113
+  },
+  {
+    "doc_id": "db2a379563136eb125e6c23a2dd6ba555d629608de52e265d06e917d35ae836e",
+    "domain": "web",
+    "size": "150M",
+    "draft": "C",
+    "nll": 4.222641468048096
+  },
+  {
+    "doc_id": "dc18f325ce447bbc976a0a58bab75cddecda8eeac8b831fb0d6cf26787ca024e",
+    "domain": "web",
+    "size": "150M",
+    "draft": "C",
+    "nll": 3.0401206016540527
+  },
+  {
+    "doc_id": "4d84109bac956762497f366c4644d4f491b915f04ca98b00cfa1cda7d7a53509",
+    "domain": "web",
+    "size": "150M",
+    "draft": "C",
+    "nll": 2.6478826999664307
+  },
+  {
+    "doc_id": "2732b3d9640149ed3141bc0c6d6e16785a68c7ed63a8a9882d5921d2ef800a3f",
+    "domain": "web",
+    "size": "150M",
+    "draft": "C",
+    "nll": 2.994637966156006
+  },
+  {
+    "doc_id": "91d1846972dd3ebb81293e2997c191734011c61dc28ef6e32fb2cec5c3338ef6",
+    "domain": "code",
+    "size": "150M",
+    "draft": "C",
+    "nll": 5.8675994873046875
+  },
+  {
+    "doc_id": "ff99c1853b85c827570000033b8e6dbedb3f2bf7603aca5bca458739f32333f3",
+    "domain": "code",
+    "size": "150M",
+    "draft": "C",
+    "nll": 4.919569969177246
+  },
+  {
+    "doc_id": "2b8f4a5a97de620f66c5b5fb8308e29c085b4a6478c3065f9f67feb166f764b2",
+    "domain": "code",
+    "size": "150M",
+    "draft": "C",
+    "nll": 2.8066468238830566
+  },
+  {
+    "doc_id": "29cbff699ea223d09a0f011c6c2ac434b11e10dd2f3e255f1970983c6de7030a",
+    "domain": "code",
+    "size": "150M",
+    "draft": "C",
+    "nll": 4.4271697998046875
+  },
+  {
+    "doc_id": "24b269e30c82b3a44ac89c6567eee91e7a079cff07d49a6af63cadb5a6c6ce7a",
+    "domain": "code",
+    "size": "150M",
+    "draft": "C",
+    "nll": 6.229526519775391
+  },
+  {
+    "doc_id": "ae40bfe6c19d15251ddb10f071f57089008f866b94c07982f5d9d352bec1240d",
+    "domain": "code",
+    "size": "150M",
+    "draft": "C",
+    "nll": 6.14150333404541
+  },
+  {
+    "doc_id": "baac3cb6b86f72df32cedcfcff9dafff082026c8c1a0e8b7486121b367e4e7d7",
+    "domain": "code",
+    "size": "150M",
+    "draft": "C",
+    "nll": 5.222029685974121
+  },
+  {
+    "doc_id": "ecc031a3e0647dac74e6eb521cb9f9659dc8115b0d04c16c6603df638a777ca3",
+    "domain": "code",
+    "size": "150M",
+    "draft": "C",
+    "nll": 5.541934967041016
+  },
+  {
+    "doc_id": "bee9a63b6e5030eaffbdab451f95fd537da4b8f56c2e4a4fa34c2e05693c7f22",
+    "domain": "code",
+    "size": "150M",
+    "draft": "C",
+    "nll": 6.433212757110596
+  },
+  {
+    "doc_id": "f41463ac708f3c5d647225215f6d919c492c6d7dbeaccc1b4b992b9b6534b494",
+    "domain": "code",
+    "size": "150M",
+    "draft": "C",
+    "nll": 3.4395313262939453
+  },
+  {
+    "doc_id": "9adf59c1f8cf24d7341514ec5525a7fd703bd3aa82eeb5655d83dc63a5379e94",
+    "domain": "code",
+    "size": "150M",
+    "draft": "C",
+    "nll": 4.465559005737305
+  },
+  {
+    "doc_id": "f7923fd5462c8b182271db108f9be65e7445900f86cd4d043ca841aebd750110",
+    "domain": "code",
+    "size": "150M",
+    "draft": "C",
+    "nll": 5.303461074829102
+  },
+  {
+    "doc_id": "9aace316525904fbf74799e170bbbb24edc14000be5e30dc0d94cb79db15ac04",
+    "domain": "wiki",
+    "size": "16M",
+    "draft": "D",
+    "nll": 4.715113639831543
+  },
+  {
+    "doc_id": "4fb554b2b4cadb52268aad1ec29e23074f87eebf2d35d3ecd8b3bd853b8a17ef",
+    "domain": "wiki",
+    "size": "16M",
+    "draft": "D",
+    "nll": 4.919546127319336
+  },
+  {
+    "doc_id": "e973810499594530c7b4dad0550ea5bff178f5afd97315d1cb1b506be5daa4de",
+    "domain": "wiki",
+    "size": "16M",
+    "draft": "D",
+    "nll": 4.997072696685791
+  },
+  {
+    "doc_id": "f99f53a555ff540cda96e0625a40eaaca96ec5a9ceb4efd6025340b057e674ab",
+    "domain": "wiki",
+    "size": "16M",
+    "draft": "D",
+    "nll": 4.525959014892578
+  },
+  {
+    "doc_id": "8724b6e43f54a0db3533c1375f23b288148ae969e7a6aeafebe63fa2ab2225fd",
+    "domain": "wiki",
+    "size": "16M",
+    "draft": "D",
+    "nll": 4.566797256469727
+  },
+  {
+    "doc_id": "6de627351ea0d496f93a4d73c2890d69aa63af60b569e9f15c2c2836d32272ed",
+    "domain": "wiki",
+    "size": "16M",
+    "draft": "D",
+    "nll": 4.181157112121582
+  },
+  {
+    "doc_id": "71a1c44ca3637c5661fd7f62e2fe4360daafee350ace978b43b35202f7e3b699",
+    "domain": "wiki",
+    "size": "16M",
+    "draft": "D",
+    "nll": 5.28286075592041
+  },
+  {
+    "doc_id": "5e1716e5c863c274da4135418de58facfbd32519ecb86685d1aa9f6e57266859",
+    "domain": "wiki",
+    "size": "16M",
+    "draft": "D",
+    "nll": 3.7058773040771484
+  },
+  {
+    "doc_id": "6f22ba25e3bd00f2b90d110e3a076f778cd096285b9e070912fe2471a95c6a21",
+    "domain": "wiki",
+    "size": "16M",
+    "draft": "D",
+    "nll": 4.195387840270996
+  },
+  {
+    "doc_id": "6c00fc0824de97f0f71d10b55ad0ceda898ac76e03be3a9a82dc0a3bc88607b6",
+    "domain": "wiki",
+    "size": "16M",
+    "draft": "D",
+    "nll": 4.8906402587890625
+  },
+  {
+    "doc_id": "fcfc41a80a27aadf02d282fc2c351617c2ce0255a58dbde55531ca5056907557",
+    "domain": "wiki",
+    "size": "16M",
+    "draft": "D",
+    "nll": 4.944329261779785
+  },
+  {
+    "doc_id": "4a4ffbf54361ea0dbb661f776c83daa828523bc20d3eb02a73238ce678cf236a",
+    "domain": "wiki",
+    "size": "16M",
+    "draft": "D",
+    "nll": 4.623928546905518
+  },
+  {
+    "doc_id": "0a7aeb96d4aae6edd1601887ebaa7eebb056620e49d8e21372bbe5b436956a14",
+    "domain": "web",
+    "size": "16M",
+    "draft": "D",
+    "nll": 4.25142765045166
+  },
+  {
+    "doc_id": "68202e40852fa70550ddda00269aa85b090d4b958138e223b4893c5daea8095d",
+    "domain": "web",
+    "size": "16M",
+    "draft": "D",
+    "nll": 3.9649693965911865
+  },
+  {
+    "doc_id": "bb59f98a465b3c0eb07289facc412b880d23bbbb9ba6ee21da497d32b49ae9ce",
+    "domain": "web",
+    "size": "16M",
+    "draft": "D",
+    "nll": 4.0972371101379395
+  },
+  {
+    "doc_id": "6a5d6bbc225fbbb888679fca97a0473add89353761f76b2677769fdcde2a0eed",
+    "domain": "web",
+    "size": "16M",
+    "draft": "D",
+    "nll": 3.6171555519104004
+  },
+  {
+    "doc_id": "779b8634f39381a0f440a331521a248460d6ba0191b5a322a53dba2b71249a93",
+    "domain": "web",
+    "size": "16M",
+    "draft": "D",
+    "nll": 4.553225040435791
+  },
+  {
+    "doc_id": "c16257270c3c4736223c8fee263d1989de207d1ddea66c1ad18234ee472782af",
+    "domain": "web",
+    "size": "16M",
+    "draft": "D",
+    "nll": 3.4119558334350586
+  },
+  {
+    "doc_id": "f553779ef7323e37167aaec089547029a777655af7d686e07ba47468aec4d651",
+    "domain": "web",
+    "size": "16M",
+    "draft": "D",
+    "nll": 3.521378755569458
+  },
+  {
+    "doc_id": "e8eeff42e71c6352927cffc7f0b62fe7da928c475c40888b72235013146dd4e2",
+    "domain": "web",
+    "size": "16M",
+    "draft": "D",
+    "nll": 1.8162373304367065
+  },
+  {
+    "doc_id": "db2a379563136eb125e6c23a2dd6ba555d629608de52e265d06e917d35ae836e",
+    "domain": "web",
+    "size": "16M",
+    "draft": "D",
+    "nll": 5.0894670486450195
+  },
+  {
+    "doc_id": "dc18f325ce447bbc976a0a58bab75cddecda8eeac8b831fb0d6cf26787ca024e",
+    "domain": "web",
+    "size": "16M",
+    "draft": "D",
+    "nll": 3.8405919075012207
+  },
+  {
+    "doc_id": "4d84109bac956762497f366c4644d4f491b915f04ca98b00cfa1cda7d7a53509",
+    "domain": "web",
+    "size": "16M",
+    "draft": "D",
+    "nll": 3.7918241024017334
+  },
+  {
+    "doc_id": "2732b3d9640149ed3141bc0c6d6e16785a68c7ed63a8a9882d5921d2ef800a3f",
+    "domain": "web",
+    "size": "16M",
+    "draft": "D",
+    "nll": 4.228711128234863
+  },
+  {
+    "doc_id": "91d1846972dd3ebb81293e2997c191734011c61dc28ef6e32fb2cec5c3338ef6",
+    "domain": "code",
+    "size": "16M",
+    "draft": "D",
+    "nll": 3.151522636413574
+  },
+  {
+    "doc_id": "ff99c1853b85c827570000033b8e6dbedb3f2bf7603aca5bca458739f32333f3",
+    "domain": "code",
+    "size": "16M",
+    "draft": "D",
+    "nll": 3.160820722579956
+  },
+  {
+    "doc_id": "2b8f4a5a97de620f66c5b5fb8308e29c085b4a6478c3065f9f67feb166f764b2",
+    "domain": "code",
+    "size": "16M",
+    "draft": "D",
+    "nll": 1.2835429906845093
+  },
+  {
+    "doc_id": "29cbff699ea223d09a0f011c6c2ac434b11e10dd2f3e255f1970983c6de7030a",
+    "domain": "code",
+    "size": "16M",
+    "draft": "D",
+    "nll": 2.0456085205078125
+  },
+  {
+    "doc_id": "24b269e30c82b3a44ac89c6567eee91e7a079cff07d49a6af63cadb5a6c6ce7a",
+    "domain": "code",
+    "size": "16M",
+    "draft": "D",
+    "nll": 3.643643856048584
+  },
+  {
+    "doc_id": "ae40bfe6c19d15251ddb10f071f57089008f866b94c07982f5d9d352bec1240d",
+    "domain": "code",
+    "size": "16M",
+    "draft": "D",
+    "nll": 3.7550761699676514
+  },
+  {
+    "doc_id": "baac3cb6b86f72df32cedcfcff9dafff082026c8c1a0e8b7486121b367e4e7d7",
+    "domain": "code",
+    "size": "16M",
+    "draft": "D",
+    "nll": 3.1621780395507812
+  },
+  {
+    "doc_id": "ecc031a3e0647dac74e6eb521cb9f9659dc8115b0d04c16c6603df638a777ca3",
+    "domain": "code",
+    "size": "16M",
+    "draft": "D",
+    "nll": 3.521782636642456
+  },
+  {
+    "doc_id": "bee9a63b6e5030eaffbdab451f95fd537da4b8f56c2e4a4fa34c2e05693c7f22",
+    "domain": "code",
+    "size": "16M",
+    "draft": "D",
+    "nll": 2.7128660678863525
+  },
+  {
+    "doc_id": "f41463ac708f3c5d647225215f6d919c492c6d7dbeaccc1b4b992b9b6534b494",
+    "domain": "code",
+    "size": "16M",
+    "draft": "D",
+    "nll": 2.4471049308776855
+  },
+  {
+    "doc_id": "9adf59c1f8cf24d7341514ec5525a7fd703bd3aa82eeb5655d83dc63a5379e94",
+    "domain": "code",
+    "size": "16M",
+    "draft": "D",
+    "nll": 2.4617862701416016
+  },
+  {
+    "doc_id": "f7923fd5462c8b182271db108f9be65e7445900f86cd4d043ca841aebd750110",
+    "domain": "code",
+    "size": "16M",
+    "draft": "D",
+    "nll": 1.690140724182129
+  },
+  {
+    "doc_id": "9aace316525904fbf74799e170bbbb24edc14000be5e30dc0d94cb79db15ac04",
+    "domain": "wiki",
+    "size": "16M",
+    "draft": "C",
+    "nll": 4.741001129150391
+  },
+  {
+    "doc_id": "4fb554b2b4cadb52268aad1ec29e23074f87eebf2d35d3ecd8b3bd853b8a17ef",
+    "domain": "wiki",
+    "size": "16M",
+    "draft": "C",
+    "nll": 5.011629104614258
+  },
+  {
+    "doc_id": "e973810499594530c7b4dad0550ea5bff178f5afd97315d1cb1b506be5daa4de",
+    "domain": "wiki",
+    "size": "16M",
+    "draft": "C",
+    "nll": 4.828915119171143
+  },
+  {
+    "doc_id": "f99f53a555ff540cda96e0625a40eaaca96ec5a9ceb4efd6025340b057e674ab",
+    "domain": "wiki",
+    "size": "16M",
+    "draft": "C",
+    "nll": 4.743675231933594
+  },
+  {
+    "doc_id": "8724b6e43f54a0db3533c1375f23b288148ae969e7a6aeafebe63fa2ab2225fd",
+    "domain": "wiki",
+    "size": "16M",
+    "draft": "C",
+    "nll": 4.495644569396973
+  },
+  {
+    "doc_id": "6de627351ea0d496f93a4d73c2890d69aa63af60b569e9f15c2c2836d32272ed",
+    "domain": "wiki",
+    "size": "16M",
+    "draft": "C",
+    "nll": 4.249133586883545
+  },
+  {
+    "doc_id": "71a1c44ca3637c5661fd7f62e2fe4360daafee350ace978b43b35202f7e3b699",
+    "domain": "wiki",
+    "size": "16M",
+    "draft": "C",
+    "nll": 5.236624717712402
+  },
+  {
+    "doc_id": "5e1716e5c863c274da4135418de58facfbd32519ecb86685d1aa9f6e57266859",
+    "domain": "wiki",
+    "size": "16M",
+    "draft": "C",
+    "nll": 4.0713653564453125
+  },
+  {
+    "doc_id": "6f22ba25e3bd00f2b90d110e3a076f778cd096285b9e070912fe2471a95c6a21",
+    "domain": "wiki",
+    "size": "16M",
+    "draft": "C",
+    "nll": 4.585048675537109
+  },
+  {
+    "doc_id": "6c00fc0824de97f0f71d10b55ad0ceda898ac76e03be3a9a82dc0a3bc88607b6",
+    "domain": "wiki",
+    "size": "16M",
+    "draft": "C",
+    "nll": 5.037179470062256
+  },
+  {
+    "doc_id": "fcfc41a80a27aadf02d282fc2c351617c2ce0255a58dbde55531ca5056907557",
+    "domain": "wiki",
+    "size": "16M",
+    "draft": "C",
+    "nll": 5.006087779998779
+  },
+  {
+    "doc_id": "4a4ffbf54361ea0dbb661f776c83daa828523bc20d3eb02a73238ce678cf236a",
+    "domain": "wiki",
+    "size": "16M",
+    "draft": "C",
+    "nll": 4.8694047927856445
+  },
+  {
+    "doc_id": "0a7aeb96d4aae6edd1601887ebaa7eebb056620e49d8e21372bbe5b436956a14",
+    "domain": "web",
+    "size": "16M",
+    "draft": "C",
+    "nll": 4.058290958404541
+  },
+  {
+    "doc_id": "68202e40852fa70550ddda00269aa85b090d4b958138e223b4893c5daea8095d",
+    "domain": "web",
+    "size": "16M",
+    "draft": "C",
+    "nll": 3.6888365745544434
+  },
+  {
+    "doc_id": "bb59f98a465b3c0eb07289facc412b880d23bbbb9ba6ee21da497d32b49ae9ce",
+    "domain": "web",
+    "size": "16M",
+    "draft": "C",
+    "nll": 3.987283229827881
+  },
+  {
+    "doc_id": "6a5d6bbc225fbbb888679fca97a0473add89353761f76b2677769fdcde2a0eed",
+    "domain": "web",
+    "size": "16M",
+    "draft": "C",
+    "nll": 3.361227035522461
+  },
+  {
+    "doc_id": "779b8634f39381a0f440a331521a248460d6ba0191b5a322a53dba2b71249a93",
+    "domain": "web",
+    "size": "16M",
+    "draft": "C",
+    "nll": 4.331477165222168
+  },
+  {
+    "doc_id": "c16257270c3c4736223c8fee263d1989de207d1ddea66c1ad18234ee472782af",
+    "domain": "web",
+    "size": "16M",
+    "draft": "C",
+    "nll": 3.295346975326538
+  },
+  {
+    "doc_id": "f553779ef7323e37167aaec089547029a777655af7d686e07ba47468aec4d651",
+    "domain": "web",
+    "size": "16M",
+    "draft": "C",
+    "nll": 3.2021737098693848
+  },
+  {
+    "doc_id": "e8eeff42e71c6352927cffc7f0b62fe7da928c475c40888b72235013146dd4e2",
+    "domain": "web",
+    "size": "16M",
+    "draft": "C",
+    "nll": 1.7621864080429077
+  },
+  {
+    "doc_id": "db2a379563136eb125e6c23a2dd6ba555d629608de52e265d06e917d35ae836e",
+    "domain": "web",
+    "size": "16M",
+    "draft": "C",
+    "nll": 4.982057094573975
+  },
+  {
+    "doc_id": "dc18f325ce447bbc976a0a58bab75cddecda8eeac8b831fb0d6cf26787ca024e",
+    "domain": "web",
+    "size": "16M",
+    "draft": "C",
+    "nll": 3.634812355041504
+  },
+  {
+    "doc_id": "4d84109bac956762497f366c4644d4f491b915f04ca98b00cfa1cda7d7a53509",
+    "domain": "web",
+    "size": "16M",
+    "draft": "C",
+    "nll": 3.584545373916626
+  },
+  {
+    "doc_id": "2732b3d9640149ed3141bc0c6d6e16785a68c7ed63a8a9882d5921d2ef800a3f",
+    "domain": "web",
+    "size": "16M",
+    "draft": "C",
+    "nll": 4.07712984085083
+  },
+  {
+    "doc_id": "91d1846972dd3ebb81293e2997c191734011c61dc28ef6e32fb2cec5c3338ef6",
+    "domain": "code",
+    "size": "16M",
+    "draft": "C",
+    "nll": 6.020025253295898
+  },
+  {
+    "doc_id": "ff99c1853b85c827570000033b8e6dbedb3f2bf7603aca5bca458739f32333f3",
+    "domain": "code",
+    "size": "16M",
+    "draft": "C",
+    "nll": 5.848077774047852
+  },
+  {
+    "doc_id": "2b8f4a5a97de620f66c5b5fb8308e29c085b4a6478c3065f9f67feb166f764b2",
+    "domain": "code",
+    "size": "16M",
+    "draft": "C",
+    "nll": 4.6011857986450195
+  },
+  {
+    "doc_id": "29cbff699ea223d09a0f011c6c2ac434b11e10dd2f3e255f1970983c6de7030a",
+    "domain": "code",
+    "size": "16M",
+    "draft": "C",
+    "nll": 6.01705265045166
+  },
+  {
+    "doc_id": "24b269e30c82b3a44ac89c6567eee91e7a079cff07d49a6af63cadb5a6c6ce7a",
+    "domain": "code",
+    "size": "16M",
+    "draft": "C",
+    "nll": 6.629258155822754
+  },
+  {
+    "doc_id": "ae40bfe6c19d15251ddb10f071f57089008f866b94c07982f5d9d352bec1240d",
+    "domain": "code",
+    "size": "16M",
+    "draft": "C",
+    "nll": 7.269444465637207
+  },
+  {
+    "doc_id": "baac3cb6b86f72df32cedcfcff9dafff082026c8c1a0e8b7486121b367e4e7d7",
+    "domain": "code",
+    "size": "16M",
+    "draft": "C",
+    "nll": 5.95534610748291
+  },
+  {
+    "doc_id": "ecc031a3e0647dac74e6eb521cb9f9659dc8115b0d04c16c6603df638a777ca3",
+    "domain": "code",
+    "size": "16M",
+    "draft": "C",
+    "nll": 6.489265441894531
+  },
+  {
+    "doc_id": "bee9a63b6e5030eaffbdab451f95fd537da4b8f56c2e4a4fa34c2e05693c7f22",
+    "domain": "code",
+    "size": "16M",
+    "draft": "C",
+    "nll": 7.271869659423828
+  },
+  {
+    "doc_id": "f41463ac708f3c5d647225215f6d919c492c6d7dbeaccc1b4b992b9b6534b494",
+    "domain": "code",
+    "size": "16M",
+    "draft": "C",
+    "nll": 5.367193222045898
+  },
+  {
+    "doc_id": "9adf59c1f8cf24d7341514ec5525a7fd703bd3aa82eeb5655d83dc63a5379e94",
+    "domain": "code",
+    "size": "16M",
+    "draft": "C",
+    "nll": 5.501532077789307
+  },
+  {
+    "doc_id": "f7923fd5462c8b182271db108f9be65e7445900f86cd4d043ca841aebd750110",
+    "domain": "code",
+    "size": "16M",
+    "draft": "C",
+    "nll": 6.097742080688477
+  }
+]

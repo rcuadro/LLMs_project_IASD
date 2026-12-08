@@ -1,11 +1,7 @@
-
 models/
+.venv/
+.venv-datadecide/
 __pycache__/
 .ipynb_checkpoints/
-.venv
-models
-
-DISCARDED/
-
-.venv-datadecide/
+*.egg-info/
 run.lock

@@ -1,0 +1,7 @@
+# Install a CUDA-compatible torch separately; tested: torch 2.15.0+cu132.
+transformers==4.44.2
+huggingface-hub>=0.24,<1
+numpy>=2,<3
+scipy>=1.14,<2
+pyarrow>=18,<27
+matplotlib>=3.8,<4

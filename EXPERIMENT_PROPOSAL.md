@@ -261,8 +261,11 @@ The overlap-independence and constant verification-cost assumptions of the
 paper's latency model are not universal. Do not extrapolate to TPU results,
 large-batch serving, other models, energy savings, or all consumer GPUs.
 Historical Pythia results are preserved separately and are not observations in
-either experiment. See [CODE_REVIEW.md](CODE_REVIEW.md). The earlier implementation
-plan is archived locally under `DISCARDED/` and is not distributed through Git.
+either experiment. See the [historical code review](runs/legacy_pythia/CODE_REVIEW.md). The completed
+implementation plan is retained in
+[runs/gpt2/design/IMPLEMENTATION_PLAN.md](runs/gpt2/design/IMPLEMENTATION_PLAN.md).
+Historical Pythia artifacts live in `runs/legacy_pythia/`; current final results
+and interpretations are summarized in [HANDOFF.md](HANDOFF.md).
 
 ### Completed execution and reporting boundaries
 

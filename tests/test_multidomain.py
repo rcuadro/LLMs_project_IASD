@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 from types import SimpleNamespace
-from test_experiment import TinyLM, Tokenizer
+from tests.helpers import TinyLM, Tokenizer
 from experiments.multidomain.decoding import Decoder
 from experiments.multidomain.run import conditions, schedule, checked, select
 from experiments.multidomain.analysis import interval, compute

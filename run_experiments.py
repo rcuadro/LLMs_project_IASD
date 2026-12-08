@@ -10,6 +10,23 @@ import uuid
 from specdecode.storage import lock, read, save
 
 ROOT = Path(__file__).resolve().parent
+DEFAULT_CONFIGS = {
+    "temperature": ROOT / "runs/gpt2/config.json",
+    "datadecide": ROOT / "runs/datadecide-20261207T232149556572Z-244239/config.json",
+    "multidomain": ROOT / "runs/multidomain-20261208T012213224881Z-0d2152/config.json",
+}
+
+
+def snapshot_config(run, source):
+    """Keep the launch input with its run, independently of the source file."""
+    settings = read(source)
+    destination = Path(run) / "config.json"
+    if destination.exists():
+        if read(destination) != settings:
+            raise ValueError("Run input config changed; use --force for a new attempt")
+    else:
+        save(destination, settings)
+    return destination.resolve()
 
 
 def allocate(root, name, force=False, resume=False):
@@ -61,9 +78,8 @@ def main():
     p.add_argument("--force", action="store_true")
     p.add_argument("--resume", action="store_true")
     p.add_argument("--detach", action="store_true")
-    p.add_argument("--temperature-config", default="configs/gpt2_temperature.json")
-    p.add_argument("--datadecide-config", default="configs/datadecide_cross.json")
-    p.add_argument("--multidomain-config", default="configs/multidomain.json")
+    for name, config in DEFAULT_CONFIGS.items():
+        p.add_argument("--" + name + "-config", default=str(config))
     a = p.parse_args()
     names = ["temperature", "multidomain"] if a.experiment == "both" else [a.experiment]
     try:
@@ -112,6 +128,7 @@ def main():
                 plans.append((name, config, interpreter))
             for name, config, interpreter in plans:
                 run = allocate(a.output_root, name, a.force, a.resume).resolve()
+                config = snapshot_config(run, config)
                 jobs.append(
                     dict(
                         name=name,

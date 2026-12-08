@@ -4,12 +4,27 @@ import tempfile
 import unittest
 from unittest.mock import patch
 import numpy as np
-from run_experiments import allocate
+from run_experiments import allocate, snapshot_config
 from experiments.datadecide.analysis import contrasts
 from experiments.datadecide.run import tasks, complete
 
 
 class CoordinationTests(unittest.TestCase):
+    def test_run_owns_its_input_config(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "input.json"
+            source.write_text(json.dumps({"seed": 1}))
+            run = root / "attempt"
+            run.mkdir()
+            snapshot = snapshot_config(run, source)
+            self.assertEqual(snapshot, (run / "config.json").resolve())
+            self.assertEqual(snapshot_config(run, source), snapshot)
+            source.write_text(json.dumps({"seed": 2}))
+            self.assertEqual(json.loads(snapshot.read_text()), {"seed": 1})
+            with self.assertRaises(ValueError):
+                snapshot_config(run, source)
+
     def test_force_preserves_and_resume(self):
         with tempfile.TemporaryDirectory() as d:
             with patch("run_experiments.ROOT", Path(d)):
@@ -49,7 +64,7 @@ class CoordinationTests(unittest.TestCase):
                 )
 
     def test_schedule_and_duplicates(self):
-        c = json.loads(Path("configs/datadecide_cross.json").read_text())
+        c = json.loads(Path("runs/datadecide-20261207T232149556572Z-244239/config.json").read_text())
         corpus = {"pilot": [{"id": "one"}]}
         s = tasks(c, corpus, "pilot")
         self.assertEqual(len(s), 6)
