@@ -9,7 +9,8 @@
 \title{\vspace{-1.2cm}Fast Inference from Transformers via Speculative Decoding:\\
 \large Paper Analysis and Experimental Study}
 
-\author{Mattia Secondino Bolognone \and Rodrigo Cuadro Lopez \and Salvador de la Torre Gonzalez \and Joao Ribeiro de Azevedo}
+\author{Mattia Secondino Bolognone \quad Rodrigo Cuadro Lopez \\
+Salvador de la Torre Gonzalez \quad Joao Ribeiro de Azevedo}
 \date{December 2026}
 
 \begin{document}
@@ -193,7 +194,7 @@ lower latency than cached AR, and the gain is consistent across all articles.
 The speedup nevertheless stays below the one reported in the paper. Our choice
 of models explains part of this: our draft is relatively expensive compared with
 the target (Table~\ref{tab:alpha_c}), so part of the time saved on the large model is spent running the
-small one. Through theoretical derivations and empirical experiments, he original paper confirms that high speedup is usually associated with smaller, more efficient approximation models (see Subsection~\ref{subsec:results}). Hardware, model sizes and implementation also differ, so the gap is
+small one. Through theoretical derivations and empirical experiments, the original paper confirms that high speedup is usually associated with smaller, more efficient approximation models (see Subsection~\ref{subsec:results}). Hardware, model sizes and implementation also differ, so the gap is
 not due to a single factor.
 
 The best temperature was $\tau = 1$, the same as the target's. Cooling or
@@ -257,7 +258,7 @@ as the paper does, that a target call costs the same regardless of how many toke
 verifies. Predictions match the measurements within about 7\%. Although the OLMo drafts are
 reasonably accurate ($\alpha \approx 0.50$--$0.67$, as in Experiment~1), they
 are also expensive ($c = 0.45$--$0.68$, versus $c = 0.02$--$0.11$ on TPU in the paper), so
-$\alpha \approx c$ and, according to the formula for $\gamma$ in Section~\ref{par:walltime}, at best a tie can be
+$\alpha \approx c$ and, according to the wall-time condition in Section~\ref{par:walltime}, at best a tie can be
 expected. Larger $\gamma$ only makes it worse: each extra proposal costs $c$ but is accepted
 with probability $\alpha^k$, which decreases quickly. This also explains why the 16M draft
 beats the 150M one despite its lower $\alpha$: it is much cheaper.
@@ -284,14 +285,17 @@ for reference.}
 
 \section{Limitations and conclusion}          % 4 - Salva & Mattia
 
-Our conclusions are specific to a consumer GPU with batch size 1,
+\paragraph{Limitations.} Our conclusions are specific to a consumer GPU with batch size 1,
 where the draft is not much cheaper than the target. With a smaller $c$, as in the paper's
 TPU setup, the formula of Section~\ref{par:walltime} predicts a considerably larger speedup
 for the same drafts. In Experiment~2, moving from 150M to 16M drafts also
 changes the number of training tokens ($\sim$15B vs.\ $\sim$1.6B), so the two sizes do not
 differ in a single isolated factor. Finally, each checkpoint comes from a single training seed, 
-so training variability is not captured. 
+so training variability is not captured.
 
+\paragraph{Conclusion.} Our team's experimental setup studied speculative acceleration under two specific inference and training contexts. Experiment~1 built on the authors' suggestion to test asymmetric sampling regimes for the draft and target models, while Experiment~2 tested our hypothesis that a draft trained on the same corpus as the target speeds up generation more than a crossed one. Although the premises and models differed, there is one overarching takeaway: we must combine high distributional agreement ($\alpha$) with a sufficiently cheap draft ($c\ll\alpha$) to actually produce acceleration.
+
+At pretraining time, matching corpora in DataDecide improved relative performance, especially at higher proposal lengths ($\gamma$) on formal languages like Python. On a consumer GPU, inference-time temperature tuning on GPT-2 Large ($M_p$) and DistilGPT2 ($M_q$) could not improve draft-target overlap, peaking at $1.35\times$ in the default setting ($\tau=1$, $\gamma=2$); gains on the sampling side may therefore require richer draft transformations (such as top-$k$ or nucleus truncation) rather than simple temperature scaling. Finally, even with $\alpha$ between $0.50\text{--}0.67$, a costly draft ($c\approx0.45\text{--}0.68$) cancels wall-time improvement: future work could explore accelerating $M_q$ with an even faster model in a hierarchical speculative scheme~\cite{leviathan2023}.
 
 \section{Use of AI assistants}               
 %% To Code
