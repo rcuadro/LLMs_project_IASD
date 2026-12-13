@@ -1,6 +1,7 @@
 \documentclass[10pt]{article}
 \usepackage[margin=0.85in]{geometry}
 \usepackage{graphicx}
+\usepackage{subcaption}
 \usepackage{amsmath, amssymb}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
@@ -73,22 +74,149 @@ Overall, the paper has a clean structure and was a clear read. The key lesson th
 
 
 \section{Implementation}                     % 3 - Joao
+\label{sec:impl}
+
+This section is central to the report, since most of our work went into the
+experiments. It explains how the experiments were implemented and defines the
+terms used in the analyses. As discussed in the previous sections, the
+experiments compare two ways of running LLM inference: standard autoregressive
+decoding, and speculative decoding, a simple and elegant trick that speeds up
+generation without changing the output distribution.
+
+\paragraph{Cached AR and cached SD.}
+The first important terms are cached AR and cached SD, i.e.\ autoregressive
+decoding and speculative decoding, both using a key--value (KV) cache. Cached
+AR is our baseline: the target model alone generates one token per forward
+pass, and its KV cache stores the attention keys and values of every token
+already processed, so each step only computes the new token instead of
+reprocessing the whole prefix. Speculative decoding uses two models, the target
+and a smaller draft, and therefore two KV caches. The draft proposes $\gamma$
+tokens, and the target verifies all of them in a single causal forward pass,
+so one target step can produce several tokens; no copies of the target are
+needed. Proposals are accepted or rejected with the speculative sampling rule
+of Algorithm~\ref{alg:specdecode}. When a proposal is rejected, it and
+all later draft tokens are discarded, and the target samples a corrected token
+right after the last accepted one; if every proposal is accepted, the target
+adds a bonus token. In our implementation, the draft probabilities used in this
+rule are the temperature-adjusted ones, which keeps the output distribution
+equal to the target's for every draft temperature. This leads to
+the cache rollback: after each verification, both the draft and the target
+caches are cropped to the accepted prefix by slicing their sequence axis,
+discarding the rejected tokens and keeping only the accepted ones, without
+recomputing anything. Both methods run in the same generation routine (AR is
+the case with no proposals), so they share model calls, caches, sampling code
+and timer.
+
+\paragraph{Experimental setup.}
+All experiments ran on a single machine with an NVIDIA GeForce RTX~2060
+(6\,GB VRAM) and an AMD Ryzen~7 5800X CPU (8 cores, 16 threads). Model weights
+are in FP16, with eager attention and batch size 1, while softmax, acceptance
+ratios and residuals are computed in FP32. In the corpus study
+(Section~\ref{sec:exp2}), only the active target/draft pair is placed on the
+GPU; the other checkpoints wait in CPU memory and are moved outside the timer.
+Latency is measured with CUDA synchronization and covers the prefill of both
+models, drafting, verification, sampling and cache rollback; model loading,
+tokenization, warm-up and diagnostics are excluded. Conditions run in random
+order within each document and seed, to avoid systematic order effects.
+
 \section{Experiments and results}            
 % small paragraph to introoduce section 4 Salva
 %Say the hardware we used
 
-We ran two experiments with our implementation of Algorithm~\ref{alg:specdecode} on a single
-NVIDIA RTX 2060 GPU with 6\,GB. We used FP16 for the model weights, FP32 for the
-probabilities and a key-value cache. Batch size was set to one, with prompts of 128 tokens
-and exactly 128 new tokens were always generated, with a temperature of 1 for the target model.
-In our experiments we compare speculative decoding (SD) with standard autoregressive (AR)
-decoding and report the speedup $S = t_{\text{AR}} / t_{\text{SD}}$
-averaged over documents (values above 1 mean SD is faster). Each configuration is run three times per document with
-different random seeds.
+We ran two experiments with our implementation of Algorithm~\ref{alg:specdecode} on the
+setup described in Section~\ref{sec:impl}. In both, prompts have 128 tokens, exactly 128 new
+tokens are generated, and the target temperature is 1. We compare speculative decoding (SD)
+with cached autoregressive (AR) decoding and report the speedup $S = t_{\text{AR}} / t_{\text{SD}}$
+averaged over documents (values above 1 mean SD is faster). Each configuration is run three
+times per document with different random seeds.
 
 
 \subsection{Experiment 1: draft temperature} % 4.1 - Joao
 \label{sec:exp1}
+
+In this experiment we test an idea of our own. The paper always applies the
+same temperature to the target and the draft; we instead fix the target
+temperature ($T = 1$) and vary only the draft temperature $\tau$. Temperature
+affects acceptance: by changing the draft temperature, we may bring the draft's
+output distribution closer to the target's, reduce the number of rejected
+tokens and therefore speed up inference. The draft may be overconfident, with
+its probability mass concentrated on too few tokens; heating it ($\tau > 1$)
+would then spread the distribution towards the target's. Or it may be
+underconfident, with its mass spread too thinly; cooling it ($\tau < 1$) would
+then concentrate it. In both cases the goal is to accept more tokens. This
+change does not alter the final output: because the temperature-adjusted draft
+distribution is used both in the acceptance test and in the correction, the
+generated text still follows the target distribution.
+
+The idea may also fail. Temperature only changes how concentrated a
+distribution is; it does not change the ranking of the tokens. If the draft
+ranks tokens very differently from the target, no temperature can fix this, and
+changing it may even backfire, for example by concentrating mass on the wrong
+tokens and increasing the number of rejections.
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/exp1_overlap_tau.pdf}
+    \caption{Mean overlap between the draft and target distributions,
+    $\sum_x \min(p, q_\tau)$, on target-generated histories, as a function of
+    the draft temperature. Gray lines: each of the 24 test articles; black line:
+    their mean. The dotted line marks the target temperature.}
+    \label{fig:temp-overlap}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/exp1_speedup_gamma.pdf}
+    \caption{Paired speedup over cached AR as a function of the proposal length
+    $\gamma$, one line per draft temperature. Error bars: pointwise 95\%
+    article-bootstrap intervals. Values below the dashed line are slower than
+    cached AR.}
+    \label{fig:temp-speedup}
+  \end{subfigure}
+  \caption{Draft-temperature study with GPT-2 Large (target) and DistilGPT2
+  (draft) on WikiText-2 test articles. Overlap peaks at the target temperature
+  ($\tau = 1$), and the speedup curves follow the same ordering; every
+  temperature is fastest at small $\gamma$.}
+  \label{fig:temp}
+\end{figure}
+
+We use GPT-2 Large~\cite{gpt2} as the target and DistilGPT2~\cite{distilgpt2} as the draft, which share the
+same tokenizer. We vary the draft temperature over values colder and hotter
+than the target's, combined with different proposal lengths $\gamma$, and
+compare every configuration with cached AR. The best configuration was chosen
+in a calibration phase and only then evaluated on new articles, so that the
+choice was not influenced by the test data.
+
+Speculative decoding does accelerate inference: the selected configuration,
+$\tau = 1$ and $\gamma = 2$, reaches about $1.35\times$, i.e.\ roughly 26\%
+lower latency than cached AR, and the gain is consistent across all articles.
+The speedup nevertheless stays below the one reported in the paper. Our choice
+of models explains part of this: our draft is relatively expensive compared with
+the target (Table~\ref{tab:alpha_c}), so part of the time saved on the large model is spent running the
+small one. Hardware, model sizes and implementation also differ, so the gap is
+not due to a single factor.
+
+The best temperature was $\tau = 1$, the same as the target's. Cooling or
+heating the draft only reduces the overlap between the draft and target
+distributions (Fig.~\ref{fig:temp-overlap}), and this happens in every article,
+not only on average. We interpret this as DistilGPT2 being neither
+overconfident nor underconfident relative to GPT-2 Large: at temperature 1, its
+distribution is already the closest to the target's. There was no confidence
+mismatch for temperature to correct, so adjusting it brought no gain. The
+speedup curves follow the same ordering as the overlap
+(Fig.~\ref{fig:temp-speedup}), which shows that overlap is what drives the gain.
+
+The study also varies $\gamma$, which exposes the central trade-off of
+speculative decoding. Proposing more tokens has diminishing returns: the chance
+that the target accepts all proposed tokens falls with every additional
+position, so each extra token yields less and less, while the cost of
+generating the proposals with the draft grows proportionally. With a large
+$\gamma$, the large model is called far less often, but the time spent in the
+draft absorbs the whole gain, and speculative decoding can even become slower
+than cached AR. Reducing the number of target calls is therefore not the same
+as reducing latency. Figure~\ref{fig:temp-speedup} shows this: small values of
+$\gamma$ work best, with $\gamma = 2$ the best choice for $\tau = 1$.
 
 \subsection{Experiment 2: corpus affinity, proposal length and draft size} % 4.2 - Salva
 \label{sec:exp2}
@@ -111,7 +239,7 @@ draft proposes poor Python tokens (overlap $0.36$ with the Dolma target, versus 
 Dolma draft). This advantage is only relative and does not yield a speedup over AR.
 \begin{figure}[ht]
 \centering
-\includegraphics[width=\linewidth]{exp2_corpus_affinity.png}
+\includegraphics[width=\linewidth]{figures/exp2_corpus_affinity.png}
 \caption{Experiment~2 results for 150M (top) and 16M (bottom) drafts. Left: speedup over AR
 for each target/draft pair (D = Dolma, C = C4); the dashed line marks AR speed. Right:
 matched/crossed speedup ratio $G$ per domain and aggregated; shaded bands are 95\%
@@ -182,6 +310,16 @@ Dolma: an Open Corpus of Three Trillion Tokens for Language Model Pretraining Re
 C.~Raffel et al.
 Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer.
 \textit{JMLR}, 2020.
+
+\bibitem{gpt2}
+A.~Radford, J.~Wu, R.~Child, D.~Luan, D.~Amodei, I.~Sutskever.
+Language Models are Unsupervised Multitask Learners.
+\textit{OpenAI technical report}, 2019.
+
+\bibitem{distilgpt2}
+V.~Sanh, L.~Debut, J.~Chaumond, T.~Wolf.
+DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter.
+\textit{NeurIPS Workshop on Energy Efficient Machine Learning and Cognitive Computing}, 2019.
 
 \end{thebibliography}
 
