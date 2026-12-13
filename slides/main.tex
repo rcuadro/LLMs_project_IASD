@@ -434,77 +434,78 @@
 \section{Salva}
 
 % 10
-\begin{frame}{Experiment 2 \enspace Does sharing a corpus help?}
+\begin{frame}{Experiment 2 \enspace Does the training corpus matter?}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.52\textwidth}
-      \textbf{DataDecide checkpoints}
+      \textbf{Paper.} Draft and target always share the same
+      training corpus.
 
       \medskip
-      1B targets with 16M and 150M drafts\\[2mm]
-      $\gamma\in\{1,2,4,8\}$\\[2mm]
-      144 test documents across Wikipedia, web prose and Python
+      \textbf{Hypothesis.} Same corpus $\Rightarrow$ similar
+      distributions $\Rightarrow$ higher $\alpha$, an advantage that
+      compounds with $\gamma$.
+
+      \medskip
+      \textbf{Our test.} DataDecide checkpoints trained on
+      \begin{itemize}
+        \item \textbf{Dolma}: web text \emph{and code}
+        \item \textbf{C4}: filtered web text, almost no code
+      \end{itemize}
     \end{column}
-    \begin{column}{0.46\textwidth}
+    \begin{column}{0.44\textwidth}
       \centering\small
       \renewcommand{\arraystretch}{1.28}
       \begin{tabular}{@{}lcc@{}}
         \toprule
         & \multicolumn{2}{c}{Draft corpus}\\
-        Target & Dolma & C4\\
+        Target (1B) & Dolma & C4\\
         \midrule
         Dolma & \textbf{Matched} & Crossed\\
         C4 & Crossed & \textbf{Matched}\\
         \bottomrule
       \end{tabular}
+
+      \bigskip
+      Drafts: 16M and 150M\\[1mm]
+      $\gamma\in\{1,2,4,8\}$\\[1mm]
+      144 documents: Wikipedia, web, Python
     \end{column}
   \end{columns}
 
   \vspace{5mm}
-  \textbf{Hypothesis.} The matched-corpus advantage grows with block length.
-
-  \smallskip
-  \small One training seed per model configuration. Draft sizes differ in training budget.
+  \textbf{Question.} Is a matched draft faster than a crossed one,
+  and does the advantage grow with $\gamma$?
 
   \note{\textbf{Salva \quad 7:30--8:20}\par
-    We used DataDecide checkpoints trained on Dolma and C4. At each draft
-    size we crossed the two draft recipes with the two target recipes.
-    That gives both a within-target comparison and a balanced comparison
-    of matched versus crossed pairs. We measured four block lengths on
-    a fixed test set with equal numbers of Wikipedia, web, and Python documents.
+    In the paper, the draft and the target are always trained on the same
+    data. Our intuition is that a shared corpus should make their
+    probability distributions more similar, so the target accepts more
+    proposals: a higher alpha. And since accepting k tokens in a row has
+    probability alpha to the k, that advantage should grow with gamma.
+    We tested this directly.
 
-    There are two comparisons to keep in mind. First, how fast is each
-    configuration against the same target’s cached autoregressive baseline?
-    Second, for a given target, how much faster is a matched draft than
-    a crossed one? We combine the two within-target ratios geometrically.
-    Our hypothesis concerns whether this second ratio grows with block length.
-    Python was of interest because the recipes differ in code coverage.}
+    We used DataDecide models from AllenAI, trained on two corpora: Dolma,
+    which includes code, and C4, which is filtered web text with almost no
+    code. Each 1B target is paired with drafts from both corpora: matched
+    when they share the corpus, crossed when they don't. We used two draft
+    sizes, four values of gamma, and three test domains: Wikipedia, web and
+    Python, running every configuration three times per document with
+    different random seeds.
+
+    The question is simple: is a matched draft faster than a crossed one,
+    and does that advantage grow when the draft proposes more tokens?}
 \end{frame}
 
 % 11
-\begin{frame}{Experiment 2 \enspace Matching helps most on Python}
-  % Values from the final multidomain diagnostics.json (speedups and domain_affinity).
+\begin{frame}{Experiment 2 \enspace Matching helps on Python, but $\alpha \approx c$}
+  % G values: final multidomain summary.json. alpha: saved overlap; c: regression on saved timings.
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
-      \centering\small\textbf{Matched pairs vs.\ cached AR}\par
-      \begin{tikzpicture}
-        \begin{axis}[
-          result axis,ymin=0.35,ymax=1.06,ytick={0.4,0.6,0.8,1},
-          ylabel={Speedup}
-        ]
-          \addplot[black!55,densely dashed,forget plot] coordinates {(0.65,1) (8.35,1)};
-          \addplot[inkblue,mark=*] coordinates {(1,0.9547) (2,0.8471) (4,0.6448) (8,0.4161)};
-          \addlegendentry{16M}
-          \addplot[warm,mark=square*] coordinates {(1,0.9246) (2,0.8395) (4,0.6627) (8,0.4437)};
-          \addlegendentry{150M}
-        \end{axis}
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \centering\small\textbf{Matched vs.\ crossed (150M)}\par
+      \centering\small\textbf{Matched / crossed (150M)}\par
       \begin{tikzpicture}
         \begin{axis}[
           result axis,ymin=0.96,ymax=1.6,ytick={1,1.2,1.4,1.6},
-          ylabel={Speedup ratio $G$}
+          ylabel={Ratio $G$}
         ]
           \addplot[black!55,densely dotted,forget plot] coordinates {(0.65,1) (8.35,1)};
           \addplot[inkblue,mark=*] coordinates {(1,1.1462) (2,1.2709) (4,1.4037) (8,1.5453)};
@@ -514,28 +515,49 @@
           \addplot[inkblue!50,mark=triangle*] coordinates {(1,1.0192) (2,1.0313) (4,1.0443) (8,1.0586)};
           \addlegendentry{Wikipedia}
           \addplot[warm,mark=diamond*] coordinates {(1,1.0040) (2,1.0019) (4,1.0096) (8,1.0217)};
-          \addlegendentry{Web prose}
+          \addlegendentry{Web}
         \end{axis}
       \end{tikzpicture}
     \end{column}
+    \begin{column}{0.50\textwidth}
+      \centering\small\textbf{Why no speedup?}\par
+      \medskip\scriptsize
+      \setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.25}
+      \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        & & & \multicolumn{2}{c}{Speedup, $\gamma{=}1$}\\
+        \cmidrule(l){4-5}
+        Pair & $\alpha$ & $c$ & Pred. & Meas.\\
+        \midrule
+        GPT-2 (Exp.\ 1) & 0.60 & 0.19 & 1.35 & 1.29\\
+        DD 1B + 150M    & 0.67 & 0.68 & 1.00 & 0.93\\
+        DD 1B + 16M     & 0.50 & 0.45 & 1.03 & 0.96\\
+        \bottomrule
+      \end{tabular}
+
+      \medskip\small
+      Paper: gain needs $\alpha > c$.\\
+      Our drafts are too \textbf{expensive}.
+    \end{column}
   \end{columns}
 
-  \vspace{1mm}
-  \centering Best pairing reached \textbf{$0.97\times$} vs.\ cached AR (Dolma 16M, $\gamma=1$).
+  \vspace{3mm}
+  \centering No configuration beats cached AR (best: \textbf{$0.97\times$}).
 
   \note{\textbf{Salva \quad 8:20--9:15}\par
-    Start on the left. Even the matched pairs are below the autoregressive
-    baseline. The lines average the two matched pairs at each size.
-    The best individual pairing was the 16M Dolma draft with the Dolma
-    target and a single proposal, at 0.97 times across domains.
+    On the left, one means matched and crossed drafts are equally fast.
+    Matching always helps, and the advantage grows with gamma: from 1.05
+    to 1.19 for the 150M drafts (results for the other tested draft 16M are similar). Almost all of it comes from Python, up to
+    1.55, simply because the C4 draft has barely seen code and results in a much worse performance.
 
-    On the right, one means equal speed for matched and crossed pairs.
-    For 150M drafts the aggregate ratio goes from 1.05 to 1.19 between one
-    and eight proposals. Python drives most of that gain, especially for
-    the Dolma target. Python with the 150M draft reaches 1.55 on this
-    relative measure. The 16M drafts show a smaller aggregate interaction.
-    Sharing the corpus made long blocks less costly relative to crossing
-    the corpora. Generation still slowed down as we increased block length.}
+    But in absolute terms, no configuration beats normal decoding: the best
+    is 0.97 speedup. The table on the right explains why, using the paper's
+    own formula. Alpha is how often the draft is accepted, c is how much it
+    costs compared with the target. The paper shows you only gain when
+    alpha is larger than c. With GPT-2, alpha is 0.60 and c only 0.19, so
+    we get 1.35 times. With DataDecide, alpha and c are almost equal, so at
+    best we tie. And the formula predicts our measurements within 8 percent.
+    The matched draft is accurate enough, it is just too expensive on our GPU.}
 \end{frame}
 
 % 12
