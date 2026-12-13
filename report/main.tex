@@ -19,7 +19,7 @@
 
 \subsection{The problem: slow inference by Transformers}
 
-The main idea of \textit{speculative decoding} is to get samples from large models faster \textit{without any change to the output distribution} by generating several tokens in parallel. As we learned throughout the LLM course, autoregressive Transformers are powerful, but they execute each decode step slowly and serially (decoding $K$ tokens takes $K$ sequential inference runs). Although previous work deals with this problem effectively, this usually requires changing the model architecture, changing the training procedure, and retraining the model, while not maintaining identical output probabilities. Using the fact that generation from Transformer models is often bottlenecked by memory bandwidth and communication rather than arithmetic operations (making increased operation concurrency feasible), Leviathan, Kalman, and Matias developed an algorithm that overcomes these limitations by sampling generations from a small \textit{approximation model} and using them as prefixes for a larger and less efficient model.
+The main idea of \textit{speculative decoding} is to get samples from large models faster \textit{without any change to the output distribution} by generating several tokens in parallel. As we learned throughout the LLM course, autoregressive Transformers are powerful, but they execute each decode step slowly and serially (decoding $K$ tokens takes $K$ sequential inference runs). Although previous work deals with this problem effectively, this usually requires changing the model architecture, changing the training procedure, and retraining the model, while not maintaining identical output probabilities. Using the fact that generation from Transformer models is often bottlenecked by memory bandwidth and communication rather than arithmetic operations (making increased operation concurrency feasible), Leviathan, Kalman, and Matias~\cite{leviathan2023} developed an algorithm that overcomes these limitations by sampling generations from a small \textit{approximation model} and using them as prefixes for a larger and less efficient model.
 
 This is what we liked the most about the paper and why we chose it in the first place: it proposes an approach to elegantly mitigate a fundamental issue in Transformers efficiency through minimal adjustments that only affect the decoding mechanism, leaving the architectural backbone unchanged.
 
@@ -95,8 +95,7 @@ different random seeds.
 
 \paragraph{Experimental design.} In this experiment we measure whether a draft trained on the
 same corpus as the target (matched) yields a higher $\alpha$ and therefore a larger speedup
-than one trained on a different corpus (crossed). We use DataDecide checkpoints trained on two corpora: Dolma, which includes code,
-and C4, filtered web text. For each corpus, there is a 1B target and two drafts of 16M and
+than one trained on a different corpus (crossed). We use DataDecide~\cite{datadecide} checkpoints trained on two corpora: Dolma~\cite{dolma}, which includes code, and C4~\cite{c4}, filtered web text. For each corpus, there is a 1B target and two drafts of 16M and
 150M parameters. We evaluate on 144 test documents from three domains (Wikipedia, web and
 Python) with $\gamma \in \{1, 2, 4, 8\}$.
 
@@ -123,7 +122,7 @@ confidence intervals.}
 \paragraph{No speedup over AR.} As shown in Figure~\ref{fig:exp2} (left), no configuration
 is faster than AR (best: $0.97\times$ for the Dolma 16M pair at $\gamma=1$), and increasing
 $\gamma$ makes generation even slower (down to about $0.4\times$ at $\gamma=8$). To explain
-this, we follow Appendix~A.3 of the original paper and compare the walltime formula of
+this, we follow Appendix~A.3 of the original paper~\cite{leviathan2023} and compare the walltime formula of
 Section~\ref{par:walltime} with our measurements (Table~\ref{tab:alpha_c}). We estimate
 $\alpha$ as the mean overlap $\sum_x \min(p(x), q(x))$ (Corollary~3.6 of the paper), and $c$
 by regressing each generation's latency on its number of target and draft calls, assuming,
@@ -162,12 +161,28 @@ for reference.}
 %% To Code
 %% To refine the english from our own report
 
-\section*{References}                         % sin número
+\begin{thebibliography}{9}\small
+
+\bibitem{leviathan2023}
+Y.~Leviathan, M.~Kalman, Y.~Matias.
+Fast Inference from Transformers via Speculative Decoding.
+\textit{ICML}, 2023.
+
+\bibitem{datadecide}
+I.~Magnusson et al.
+DataDecide: How to Predict Best Pretraining Data with Small Experiments.
+\textit{ICML}, 2025.
+
+\bibitem{dolma}
+L.~Soldaini et al.
+Dolma: an Open Corpus of Three Trillion Tokens for Language Model Pretraining Research.
+\textit{ACL}, 2024.
+
+\bibitem{c4}
+C.~Raffel et al.
+Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer.
+\textit{JMLR}, 2020.
+
+\end{thebibliography}
 
 \end{document}
-
-Since the weights of $M_p$ and the KV cache can be read once per execution of the algorithm, the number of memory accesses to read them decreases by this same factor.
-
-In the paper's experiments, where $M_q$ is typically a couple of orders of magnitude smaller than $M_p$, $c$ was always less than $0.05$ and often negligibly close to $0$.
-
-Speculative decoding shows us that it is possible to equip autoregressive models with parallelizable subtasks without breaking causality,
