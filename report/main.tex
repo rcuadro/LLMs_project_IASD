@@ -285,6 +285,15 @@ for reference.}
 
 \section{Limitations and conclusion}          % 4 - Salva & Mattia
 
+\paragraph{Limitations.} Our conclusions are specific to a consumer GPU with batch size 1,
+where the draft is not much cheaper than the target. With a smaller $c$, as in the paper's
+TPU setup, the formula of Section~\ref{par:walltime} predicts a considerably larger speedup
+for the same drafts. In Experiment~\ref{sec:exp2}, moving from 150M to 16M drafts also
+changes the number of training tokens ($\sim$15B vs.\ $\sim$1.6B), so the two sizes do not
+differ in a single isolated factor. Finally, each checkpoint comes from a single training seed, 
+so training variability is not captured.
+
+
 \section{Use of AI assistants}               
 %% To Code
 %% To refine the english from our own report
