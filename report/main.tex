@@ -134,7 +134,7 @@ times per document with different random seeds.
 \subsection{Experiment 1: draft temperature} % 4.1 - Joao
 \label{sec:exp1}
 
-In this experiment we test an idea of our own. The paper always applies the
+\paragraph{Motivation.} In this experiment we test an idea of our own. The paper always applies the
 same temperature to the target and the draft; we instead fix the target
 temperature ($T = 1$) and vary only the draft temperature $\tau$. Temperature
 affects acceptance: by changing the draft temperature, we may bring the draft's
@@ -181,14 +181,14 @@ tokens and increasing the number of rejections.
   \label{fig:temp}
 \end{figure}
 
-We use GPT-2 Large~\cite{gpt2} as the target and DistilGPT2~\cite{distilgpt2} as the draft, which share the
+\paragraph{Experimental design.} We use GPT-2 Large~\cite{gpt2} as the target and DistilGPT2~\cite{distilgpt2} as the draft, which share the
 same tokenizer. We vary the draft temperature over values colder and hotter
 than the target's, combined with different proposal lengths $\gamma$, and
 compare every configuration with cached AR. The best configuration was chosen
 in a calibration phase and only then evaluated on new articles, so that the
 choice was not influenced by the test data.
 
-Speculative decoding does accelerate inference: the selected configuration,
+\paragraph{Results.} Speculative decoding does accelerate inference: the selected configuration,
 $\tau = 1$ and $\gamma = 2$, reaches about $1.35\times$, i.e.\ roughly 26\%
 lower latency than cached AR, and the gain is consistent across all articles.
 The speedup nevertheless stays below the one reported in the paper. Our choice
