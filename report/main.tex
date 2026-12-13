@@ -224,8 +224,8 @@ $\gamma$ work best, with $\gamma = 2$ the best choice for $\tau = 1$.
 \paragraph{Experimental design.} In this experiment we measure whether a draft trained on the
 same corpus as the target (matched) yields a higher $\alpha$ and therefore a larger speedup
 than one trained on a different corpus (crossed). We use DataDecide~\cite{datadecide} checkpoints trained on two corpora: Dolma~\cite{dolma}, which includes code, and C4~\cite{c4}, filtered web text. For each corpus, there is a 1B target and two drafts of 16M and
-150M parameters. We evaluate on 144 test documents from three domains (Wikipedia, web and
-Python) with $\gamma \in \{1, 2, 4, 8\}$.
+150M parameters. Each target is paired with all four drafts (8 pairs), and we evaluate on 144
+test documents from three domains (Wikipedia, web and Python) with $\gamma \in \{1, 2, 4, 8\}$.
 
 \paragraph{Relative corpus advantage.} To compare matched and crossed drafts, we define
 \begin{equation*} \label{eq:corpus_affinity}
@@ -252,10 +252,11 @@ is faster than AR (best: $0.97\times$ for the Dolma 16M pair at $\gamma=1$), and
 $\gamma$ makes generation even slower (down to about $0.4\times$ at $\gamma=8$). To explain
 this, we follow Appendix~A.3 of the original paper~\cite{leviathan2023} and compare the walltime formula of
 Section~\ref{par:walltime} with our measurements (Table~\ref{tab:alpha_c}). We estimate
-$\alpha$ as the mean overlap $\sum_x \min(p(x), q(x))$ (Corollary~3.6 of the paper), and $c$
-by regressing each generation's latency on its number of target and draft calls, assuming,
-as the paper does, that a target call costs the same regardless of how many tokens it
-verifies. Predictions match the measurements within about 7\%. Although the OLMo drafts are
+$\alpha = E\bigl(\sum_x \min(p(x), q(x))\bigr)$ by its mean over target-generated positions
+(Corollary~3.6 of the paper), and $c$ by regressing each generation's latency on its number of
+target and draft calls, assuming, as the paper does, that a target call costs the same
+regardless of how many tokens it verifies. The predicted speedups match the measured ones
+within about 8\%. Although the DataDecide drafts are
 reasonably accurate ($\alpha \approx 0.50$--$0.67$, as in Experiment~\ref{sec:exp1}), they
 are also expensive ($c = 0.45$--$0.68$, versus $c = 0.02$--$0.11$ on TPU in the paper), so
 $\alpha \approx c$ and, as stated in Section~\ref{par:walltime}, at best a tie can be
@@ -272,13 +273,13 @@ beats the 150M one despite its lower $\alpha$: it is much cheaper.
 Setup & $\alpha$ & $c$ & Pred. & Meas. & Pred. & Meas. \\
 \hline
 GPT-2 + DistilGPT2 & 0.60 & 0.19 & 1.35 & 1.29 & 0.98 & 0.99 \\
-OLMo 1B + 150M     & 0.67 & 0.68 & 1.00 & 0.93 & 0.46 & 0.44 \\
-OLMo 1B + 16M      & 0.50 & 0.45 & 1.03 & 0.96 & 0.43 & 0.42 \\
+DataDecide 1B + 150M & 0.67 & 0.68 & 1.00 & 0.93 & 0.46 & 0.44 \\
+DataDecide 1B + 16M  & 0.50 & 0.45 & 1.03 & 0.96 & 0.43 & 0.42 \\
 \hline
 \end{tabular}
 \caption{Predicted (formula of Section~\ref{par:walltime}) and measured speedup over AR
 decoding; values below 1 are slower than AR. $\alpha$: acceptance rate; $c$: draft-to-target
-cost ratio. OLMo rows are matched-corpus pairs; GPT-2 (Experiment~\ref{sec:exp1}) is shown
+cost ratio. DataDecide rows are matched-corpus pairs; GPT-2 (Experiment~\ref{sec:exp1}) is shown
 for reference.}
 \label{tab:alpha_c}
 \end{table}
