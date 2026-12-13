@@ -24,9 +24,9 @@ The main idea of \textit{speculative decoding} is to get samples from large mode
 
 This is what we liked the most about the paper and why we chose it in the first place: it proposes an approach to elegantly mitigate a fundamental issue in Transformers efficiency through minimal adjustments that only affect the decoding mechanism, leaving the architectural backbone unchanged.
 
-\subsection{Acceleration via speculative decoding}
+\subsection{Acceleration via speculative decoding}\label{subsec:acceleration}
 
-The core passages of a single speculative decoding step are (1) generate $\gamma\in\mathbb{Z}^+$ completions from an efficient model $M_q$ with distribution $q(x_t|x_{<t})$, (2) use the target model $M_p$ (distribution $p(x_t|x_{<t})$) to evaluate all guesses according to the speculative sampling criterion, and (3) draw an additional token from an adjusted distribution (Algorithm~\ref{alg:specdecode}).
+The core passages of a single speculative decoding step are (1) generate $\gamma\in\mathbb{Z}^+$ completions from an efficient model $M_q$ with distribution $q(x_t|x_{<t})$, (2) use the target model $M_p$ (distribution $p(x_t|x_{<t})$) to evaluate all guesses according to the speculative sampling criterion, and (3) draw an additional token from an adjusted distribution (see Algorithm~\ref{alg:specdecode}).
 
 \begin{algorithm}[t]
 \caption{SpeculativeDecodingStep} \label{alg:specdecode}
@@ -70,7 +70,7 @@ Any classic sampling technique, such as greedy decoding or top-$k$, can be used,
 
 \textit{Adaptive computation} algorithms like Wisdom of Committees channel less compute steps for easier generation steps, but they do so using heuristics that lose the guarantee of identical probabilities. Previous parallel methods take advantage of speculative execution, but require retraining and changing the architecture, and do not support a stochastic setting (temperature $\neq 0$). The authors also mention quantization and Multi-Query Attention, which we studied as methods that also target the memory-bandwidth bottleneck while not increasing FLOPs.
 
-Overall, the paper has a clean structure and was a clear read. The key lesson that we learned as a team is that sequential generation in Transformers must not necessarily be dealt with through architectural modifications, such as the convolution-attention hybrids in Arora et al., 2024. Architecture-agnostic improvements make speculative decoding a universal tool in language generation that guarantees identical outputs (in exact arithmetic, for any $M_q$ sharing the same vocabulary): in any case, verifying $k$ tokens is far cheaper than generating $k$ tokens sequentially.
+Overall, the paper has a clean structure and was a clear read. The key lesson that we learned as a team is that sequential generation in Transformers must not necessarily be dealt with through architectural modifications, such as the convolution-attention hybrids in Arora et al., 2024~\cite{arora2024}. Architecture-agnostic improvements make speculative decoding a universal tool in language generation that guarantees identical outputs (in exact arithmetic, for any $M_q$ sharing the same vocabulary): in any case, verifying $k$ tokens is far cheaper than generating $k$ tokens sequentially.
 
 
 \section{Implementation}                     % 3 - Joao
@@ -98,8 +98,7 @@ of Algorithm~\ref{alg:specdecode}. When a proposal is rejected, it and
 all later draft tokens are discarded, and the target samples a corrected token
 right after the last accepted one; if every proposal is accepted, the target
 adds a bonus token. In our implementation, the draft probabilities used in this
-rule are the temperature-adjusted ones, which keeps the output distribution
-equal to the target's for every draft temperature. This leads to
+rule are the temperature-adjusted ones. This leads to
 the cache rollback: after each verification, both the draft and the target
 caches are cropped to the accepted prefix by slicing their sequence axis,
 discarding the rejected tokens and keeping only the accepted ones, without
@@ -134,7 +133,7 @@ times per document with different random seeds.
 \subsection{Experiment 1: draft temperature} % 4.1 - Joao
 \label{sec:exp1}
 
-\paragraph{Motivation.} In this experiment we test an idea of our own. The paper always applies the
+For our experiment, we tested the idea proposed in Subsection~\ref{subsec:acceleration}. The paper always applies the
 same temperature to the target and the draft; we instead fix the target
 temperature ($T = 1$) and vary only the draft temperature $\tau$. Temperature
 affects acceptance: by changing the draft temperature, we may bring the draft's
@@ -143,14 +142,14 @@ tokens and therefore speed up inference. The draft may be overconfident, with
 its probability mass concentrated on too few tokens; heating it ($\tau > 1$)
 would then spread the distribution towards the target's. Or it may be
 underconfident, with its mass spread too thinly; cooling it ($\tau < 1$) would
-then concentrate it. In both cases the goal is to accept more tokens. This
+then concentrate it. In both cases the goal is to accept more tokens, effectively increasing the expected acceptance $\alpha$. This
 change does not alter the final output: because the temperature-adjusted draft
 distribution is used both in the acceptance test and in the correction, the
 generated text still follows the target distribution.
 
 The idea may also fail. Temperature only changes how concentrated a
-distribution is; it does not change the ranking of the tokens. If the draft
-ranks tokens very differently from the target, no temperature can fix this, and
+distribution is; it does not change the ranking of the tokens. If the draft $M_q$
+ranks tokens very differently from the target $M_p$, no temperature can fix this, and
 changing it may even backfire, for example by concentrating mass on the wrong
 tokens and increasing the number of rejections.
 
@@ -181,20 +180,20 @@ tokens and increasing the number of rejections.
   \label{fig:temp}
 \end{figure}
 
-\paragraph{Experimental design.} We use GPT-2 Large~\cite{gpt2} as the target and DistilGPT2~\cite{distilgpt2} as the draft, which share the
+We use GPT-2 Large~\cite{gpt2} as the target and DistilGPT2~\cite{distilgpt2} as the draft, which share the
 same tokenizer. We vary the draft temperature over values colder and hotter
 than the target's, combined with different proposal lengths $\gamma$, and
 compare every configuration with cached AR. The best configuration was chosen
 in a calibration phase and only then evaluated on new articles, so that the
 choice was not influenced by the test data.
 
-\paragraph{Results.} Speculative decoding does accelerate inference: the selected configuration,
+Speculative decoding does accelerate inference: the selected configuration,
 $\tau = 1$ and $\gamma = 2$, reaches about $1.35\times$, i.e.\ roughly 26\%
 lower latency than cached AR, and the gain is consistent across all articles.
 The speedup nevertheless stays below the one reported in the paper. Our choice
 of models explains part of this: our draft is relatively expensive compared with
 the target (Table~\ref{tab:alpha_c}), so part of the time saved on the large model is spent running the
-small one. Hardware, model sizes and implementation also differ, so the gap is
+small one. Through theoretical derivations and empirical experiments, he original paper confirms that high speedup is usually associated with smaller, more efficient approximation models (see Subsection~\ref{subsec:results}). Hardware, model sizes and implementation also differ, so the gap is
 not due to a single factor.
 
 The best temperature was $\tau = 1$, the same as the target's. Cooling or
@@ -207,7 +206,7 @@ mismatch for temperature to correct, so adjusting it brought no gain. The
 speedup curves follow the same ordering as the overlap
 (Fig.~\ref{fig:temp-speedup}), which shows that overlap is what drives the gain.
 
-The study also varies $\gamma$, which exposes the central trade-off of
+The study also varies $\gamma$, which exposes a central trade-off of
 speculative decoding. Proposing more tokens has diminishing returns: the chance
 that the target accepts all proposed tokens falls with every additional
 position, so each extra token yields less and less, while the cost of
@@ -223,9 +222,9 @@ $\gamma$ work best, with $\gamma = 2$ the best choice for $\tau = 1$.
 
 \paragraph{Experimental design.} In this experiment we measure whether a draft trained on the
 same corpus as the target (matched) yields a higher $\alpha$ and therefore a larger speedup
-than one trained on a different corpus (crossed). We use DataDecide~\cite{datadecide} checkpoints trained on two corpora: Dolma~\cite{dolma}, which includes code, and C4~\cite{c4}, filtered web text. For each corpus, there is a 1B target and two drafts of 16M and
-150M parameters. Each target is paired with all four drafts (8 pairs), and we evaluate on 144
-test documents from three domains (Wikipedia, web and Python) with $\gamma \in \{1, 2, 4, 8\}$.
+than one trained on a different corpus (crossed). We use DataDecide~\cite{datadecide} OLMo checkpoints trained on two corpora: Dolma~\cite{dolma}, which includes code, and C4~\cite{c4}, filtered web text. For each corpus, there is a 1B target and two drafts of 16M and
+150M parameters. We evaluate on 144 test documents from three domains (Wikipedia, web and
+Python) with $\gamma \in \{1, 2, 4, 8\}$ (total 32 SD + 2 AR configurations).
 
 \paragraph{Relative corpus advantage.} To compare matched and crossed drafts, we define
 \begin{equation*} \label{eq:corpus_affinity}
@@ -252,14 +251,13 @@ is faster than AR (best: $0.97\times$ for the Dolma 16M pair at $\gamma=1$), and
 $\gamma$ makes generation even slower (down to about $0.4\times$ at $\gamma=8$). To explain
 this, we follow Appendix~A.3 of the original paper~\cite{leviathan2023} and compare the walltime formula of
 Section~\ref{par:walltime} with our measurements (Table~\ref{tab:alpha_c}). We estimate
-$\alpha = E\bigl(\sum_x \min(p(x), q(x))\bigr)$ by its mean over target-generated positions
-(Corollary~3.6 of the paper), and $c$ by regressing each generation's latency on its number of
-target and draft calls, assuming, as the paper does, that a target call costs the same
-regardless of how many tokens it verifies. The predicted speedups match the measured ones
-within about 8\%. Although the DataDecide drafts are
-reasonably accurate ($\alpha \approx 0.50$--$0.67$, as in Experiment~\ref{sec:exp1}), they
+$\alpha$ as the mean overlap $\sum_x \min(p(x), q(x))$ (see Subsection~\ref{subsec:theory}), and $c$
+by regressing each generation's latency on its number of target and draft calls, assuming,
+as the paper does, that a target call costs the same regardless of how many tokens it
+verifies. Predictions match the measurements within about 7\%. Although the OLMo drafts are
+reasonably accurate ($\alpha \approx 0.50$--$0.67$, as in Experiment~1), they
 are also expensive ($c = 0.45$--$0.68$, versus $c = 0.02$--$0.11$ on TPU in the paper), so
-$\alpha \approx c$ and, as stated in Section~\ref{par:walltime}, at best a tie can be
+$\alpha \approx c$ and, according to the formula for $\gamma$ in Section~\ref{par:walltime}, at best a tie can be
 expected. Larger $\gamma$ only makes it worse: each extra proposal costs $c$ but is accepted
 with probability $\alpha^k$, which decreases quickly. This also explains why the 16M draft
 beats the 150M one despite its lower $\alpha$: it is much cheaper.
@@ -273,31 +271,32 @@ beats the 150M one despite its lower $\alpha$: it is much cheaper.
 Setup & $\alpha$ & $c$ & Pred. & Meas. & Pred. & Meas. \\
 \hline
 GPT-2 + DistilGPT2 & 0.60 & 0.19 & 1.35 & 1.29 & 0.98 & 0.99 \\
-DataDecide 1B + 150M & 0.67 & 0.68 & 1.00 & 0.93 & 0.46 & 0.44 \\
-DataDecide 1B + 16M  & 0.50 & 0.45 & 1.03 & 0.96 & 0.43 & 0.42 \\
+OLMo 1B + 150M     & 0.67 & 0.68 & 1.00 & 0.93 & 0.46 & 0.44 \\
+OLMo 1B + 16M      & 0.50 & 0.45 & 1.03 & 0.96 & 0.43 & 0.42 \\
 \hline
 \end{tabular}
 \caption{Predicted (formula of Section~\ref{par:walltime}) and measured speedup over AR
 decoding; values below 1 are slower than AR. $\alpha$: acceptance rate; $c$: draft-to-target
-cost ratio. DataDecide rows are matched-corpus pairs; GPT-2 (Experiment~\ref{sec:exp1}) is shown
+cost ratio. OLMo rows are matched-corpus pairs; GPT-2 (Experiment~1) is shown
 for reference.}
 \label{tab:alpha_c}
 \end{table}
 
 \section{Limitations and conclusion}          % 4 - Salva & Mattia
 
-\paragraph{Limitations.} Our conclusions are specific to a consumer GPU with batch size 1,
+Our conclusions are specific to a consumer GPU with batch size 1,
 where the draft is not much cheaper than the target. With a smaller $c$, as in the paper's
 TPU setup, the formula of Section~\ref{par:walltime} predicts a considerably larger speedup
-for the same drafts. In Experiment~\ref{sec:exp2}, moving from 150M to 16M drafts also
+for the same drafts. In Experiment~2, moving from 150M to 16M drafts also
 changes the number of training tokens ($\sim$15B vs.\ $\sim$1.6B), so the two sizes do not
 differ in a single isolated factor. Finally, each checkpoint comes from a single training seed, 
-so training variability is not captured.
+so training variability is not captured. 
 
 
 \section{Use of AI assistants}               
 %% To Code
 %% To refine the english from our own report
+
 We used OpenAI's Codex and Claude Code at several stages of the project to help us focus on its
 most instructive aspects. While studying the paper, we consulted them to clarify its main ideas
 and improve our understanding of the proposed method. We used them as coding agents to write
@@ -305,13 +304,17 @@ the code needed to run the experiments and asked them to review our ideas for in
 When preparing the report and slides, we used them to refine the English and format both documents.
 The ideas we developed and the decisions we made throughout the project were our own.
 
-
 \begin{thebibliography}{9}\small
 
 \bibitem{leviathan2023}
 Y.~Leviathan, M.~Kalman, Y.~Matias.
 Fast Inference from Transformers via Speculative Decoding.
 \textit{ICML}, 2023.
+
+\bibitem{arora2024}
+S.~Arora et al.
+Zoology: Measuring and Improving Recall in Efficient Language Models.
+\textit{ICLR}, 2024.
 
 \bibitem{datadecide}
 I.~Magnusson et al.
