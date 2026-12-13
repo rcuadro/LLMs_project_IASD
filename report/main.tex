@@ -1,0 +1,173 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath, amssymb}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\title{\vspace{-1.2cm}Fast Inference from Transformers via Speculative Decoding:\\
+\large Paper Analysis and Experimental Study}
+
+\author{Mattia Secondino Bolognone \and Rodrigo Cuadro Lopez \and Salvador de la Torre Gonzalez \and Joao Ribeiro de Azevedo}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Paper summary and analysis}
+
+\subsection{The problem: slow inference by Transformers}
+
+The main idea of \textit{speculative decoding} is to get samples from large models faster \textit{without any change to the output distribution} by generating several tokens in parallel. As we learned throughout the LLM course, autoregressive Transformers are powerful, but they execute each decode step slowly and serially (decoding $K$ tokens takes $K$ sequential inference runs). Although previous work deals with this problem effectively, this usually requires changing the model architecture, changing the training procedure, and retraining the model, while not maintaining identical output probabilities. Using the fact that generation from Transformer models is often bottlenecked by memory bandwidth and communication rather than arithmetic operations (making increased operation concurrency feasible), Leviathan, Kalman, and Matias developed an algorithm that overcomes these limitations by sampling generations from a small \textit{approximation model} and using them as prefixes for a larger and less efficient model.
+
+This is what we liked the most about the paper and why we chose it in the first place: it proposes an approach to elegantly mitigate a fundamental issue in Transformers efficiency through minimal adjustments that only affect the decoding mechanism, leaving the architectural backbone unchanged.
+
+\subsection{Acceleration via speculative decoding}
+
+The core passages of a single speculative decoding step are (1) generate $\gamma\in\mathbb{Z}^+$ completions from an efficient model $M_q$ with distribution $q(x_t|x_{<t})$, (2) use the target model $M_p$ (distribution $p(x_t|x_{<t})$) to evaluate all guesses according to the speculative sampling criterion, and (3) draw an additional token from an adjusted distribution (Algorithm~\ref{alg:specdecode}).
+
+\begin{algorithm}[t]
+\caption{SpeculativeDecodingStep} \label{alg:specdecode}
+\begin{algorithmic}[1]
+\Require $M_p, M_q, \text{prefix}$.
+\For{$i = 1$ \textbf{to} $\gamma$} \Comment{Sample $\gamma$ guesses from $M_q$ autoregressively}
+\State $q_i(x) \gets M_q(\text{prefix} + [x_1, \dots, x_{i-1}]), \quad x_i \sim q_i(x)$
+\EndFor
+\State $p_1(x), \dots, p_{\gamma+1}(x) \gets M_p(\text{prefix}), \dots, M_p(\text{prefix} + [x_1, \dots, x_{\gamma}])$ \Comment{Run $M_p$ in parallel}
+\State $r_1, \dots, r_{\gamma} \sim U(0, 1); \quad n \gets \min\bigl(\{i - 1 \mid 1 \le i \le \gamma,\; r_i > p_i(x_i)/q_i(x_i)\} \cup \{\gamma\}\bigr)$
+\State $p'(x) \gets p_{n+1}(x)$
+\If{$n < \gamma$}
+\State $p'(x) \gets \mathrm{norm}(\max(0, p_{n+1}(x) - q_{n+1}(x)))$ \Comment{Adjusted distribution on rejection}
+\EndIf
+\State $t \sim p'(x)$; \quad \Return $\text{prefix} + [x_1, \dots, x_n, t]$
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Exactness.} Following Appendix~A.1, let $\beta = \sum_x \min(p(x), q(x))$ be the acceptance probability. Since the normalizing constant of $p'(x)$ is $1 - \beta$, for any token $x'$:
+\[
+P(x = x') = q(x')\min\!\left(1, \frac{p(x')}{q(x')}\right) + (1 - \beta)\frac{p(x') - \min(p(x'), q(x'))}{1 - \beta} = p(x').
+\]
+
+Any classic sampling technique, such as greedy decoding or top-$k$, can be used, as they all fall into a broad category of standardized sampling. The authors apply identical sampling parameters to both models throughout all experiments, explicitly deferring asymmetric variants to future work and not tuning the draft temperature $\tau$, which is a simple zero-training intervention. That is why our team focused on sampling extensions for our first experiment.
+
+\subsection{Methods and theoretical properties} \label{subsec:theory}
+
+\paragraph{Reduction factor of calls to the target.} Assume that $\beta$, defined as the acceptance rate of $x_t\sim q(x_t|x_{<t})$, is i.i.d.\ and denote $\alpha=E(\beta) = E\bigl(\sum_x \min(p(x), q(x))\bigr)$. Then, the number of tokens produced by a run of Algorithm~\ref{alg:specdecode} is distributed as a geometric variable capped at $\gamma+1$ and with probability of success $1-\alpha$, whose expectation is $E(\text{\# generated tokens}) = \frac{1 - \alpha^{\gamma+1}}{1 - \alpha}$. Although the authors did need the i.i.d.\ assumption to simplify the derivations, our team noted that it might not hold because natural language is strongly auto-correlated.
+
+\paragraph{Wall-time improvement.} \label{par:walltime} Let $c$ be the \textit{cost coefficient}, i.e.\ the ratio between the time required for a single run of $M_q$ and the time for a run of $M_p$. It is shown that the expected improvement factor in total time by Algorithm~\ref{alg:specdecode} is $\frac{1 - \alpha^{\gamma+1}}{(1 - \alpha)(\gamma c + 1)}$; if $\alpha > c$, then there exists $\gamma$ for which we get an improvement at least of factor $\frac{1 + \alpha}{1 + c}$. This proof assumes that we can run $\gamma+1$ concurrent evaluations of $M_p$ in parallel without increasing wall-time, which is clearly true in the paper's experimental setup, where the batch size is 1, but we point out that it is not guaranteed on compute-heavy batched serving.
+
+\paragraph{Number of arithmetic operations.} Let $\hat c$ be the ratio of arithmetic operations per token of $M_q$ divided by that of $M_p$. Using a technique similar to the previous case, the authors show that the expected factor of increase in the number of total operations by Algorithm~\ref{alg:specdecode} is $\frac{(1 - \alpha)(\gamma \hat{c} + \gamma + 1)}{1 - \alpha^{\gamma+1}}$ (if the expected acceptance rate $\alpha$ is low, the blowup is high; hence we can say that speculative decoding is not a free lunch, and the extra FLOPs could cost a throughput reduction in saturated servers). Since cheaper models with the highest acceleration have lower $\alpha$ (see Section~\ref{subsec:results}), our team thinks that in practice a preemptive evaluation of compute resources is useful to correctly handle this speed-operation tradeoff.
+
+\subsection{Results of the original paper} \label{subsec:results}
+
+\paragraph{Empirical wall-time improvement.} The authors evaluated Algorithm~\ref{alg:specdecode} using T5-XXL as the target model and smaller T5 networks as approximation models on two tasks (English to German translation, text summarization). They found that T5-small outperforms T5-large consistently across different tasks and temperatures, achieving speedups between 2.3X and 3.4X (1.4X to 3.4X overall), coherent with third-party studies and theoretical results derived with similar parameters, even though there are still 20--30\% gaps that make the theoretical consistency claim sound somewhat inflated. It would also have been interesting if the authors had varied the batch size to test the concurrency assumption and measure the speedup on modern decoder-only architectures.
+
+\paragraph{Empirical $\alpha$ values.} Calculating $\alpha$ on different models and tasks, it was (predictably) found that $\alpha$ increases with the size of $M_q$. Each pair $M_p/M_q$ in the paper comes from the same family and corpus (T5 with T5, LaMDA with LaMDA). It is never tested how sensitive $\alpha$ and optimal $\gamma$ are to training data mismatch between $M_q$ and $M_p$, nor how that interacts with domain shifts (prose vs.\ code), which motivated our second experiment.
+
+\subsection{Related work and final analysis}
+
+\textit{Adaptive computation} algorithms like Wisdom of Committees channel less compute steps for easier generation steps, but they do so using heuristics that lose the guarantee of identical probabilities. Previous parallel methods take advantage of speculative execution, but require retraining and changing the architecture, and do not support a stochastic setting (temperature $\neq 0$). The authors also mention quantization and Multi-Query Attention, which we studied as methods that also target the memory-bandwidth bottleneck while not increasing FLOPs.
+
+Overall, the paper has a clean structure and was a clear read. The key lesson that we learned as a team is that sequential generation in Transformers must not necessarily be dealt with through architectural modifications, such as the convolution-attention hybrids in Arora et al., 2024. Architecture-agnostic improvements make speculative decoding a universal tool in language generation that guarantees identical outputs (in exact arithmetic, for any $M_q$ sharing the same vocabulary): in any case, verifying $k$ tokens is far cheaper than generating $k$ tokens sequentially.
+
+
+\section{Implementation}                     % 3 - Joao
+\section{Experiments and results}            
+% small paragraph to introoduce section 4 Salva
+%Say the hardware we used
+
+We ran two experiments with our implementation of Algorithm~\ref{alg:specdecode} on a single
+NVIDIA RTX 2060 GPU with 6\,GB. We used FP16 for the model weights, FP32 for the
+probabilities and a key-value cache. Batch size was set to one, with prompts of 128 tokens
+and exactly 128 new tokens were always generated, with a temperature of 1 for the target model.
+In our experiments we compare speculative decoding (SD) with standard autoregressive (AR)
+decoding and report the speedup $S = t_{\text{AR}} / t_{\text{SD}}$
+averaged over documents (values above 1 mean SD is faster). Each configuration is run three times per document with
+different random seeds.
+
+
+\subsection{Experiment 1: draft temperature} % 4.1 - Joao
+\label{sec:exp1}
+
+\subsection{Experiment 2: corpus affinity, proposal length and draft size} % 4.2 - Salva
+\label{sec:exp2}
+
+\paragraph{Experimental design.} In this experiment we measure whether a draft trained on the
+same corpus as the target (matched) yields a higher $\alpha$ and therefore a larger speedup
+than one trained on a different corpus (crossed). We use DataDecide checkpoints trained on two corpora: Dolma, which includes code,
+and C4, filtered web text. For each corpus, there is a 1B target and two drafts of 16M and
+150M parameters. We evaluate on 144 test documents from three domains (Wikipedia, web and
+Python) with $\gamma \in \{1, 2, 4, 8\}$.
+
+\paragraph{Relative corpus advantage.} To compare matched and crossed drafts, we define
+\begin{equation*} \label{eq:corpus_affinity}
+G(\gamma) = \sqrt{\frac{S_{DD}(\gamma)}{S_{DC}(\gamma)} \cdot \frac{S_{CC}(\gamma)}{S_{CD}(\gamma)}},
+\end{equation*}
+where the first subscript is the target corpus and the second the draft corpus (D = Dolma,
+C = C4). As shown in Figure~\ref{fig:exp2} (right), the aggregate $G$ is consistently above 1
+and grows with $\gamma$ for both draft sizes, indicating that matched drafts are closer to their target. Most of this advantage comes
+from the Python domain ($G$ up to $1.55$), largely because C4 contains almost no code: the C4
+draft proposes poor Python tokens (overlap $0.36$ with the Dolma target, versus $0.76$ for the
+Dolma draft). This advantage is only relative and does not yield a speedup over AR.
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{exp2_corpus_affinity.png}
+\caption{Experiment~2 results for 150M (top) and 16M (bottom) drafts. Left: speedup over AR
+for each target/draft pair (D = Dolma, C = C4); the dashed line marks AR speed. Right:
+matched/crossed speedup ratio $G$ per domain and aggregated; shaded bands are 95\%
+confidence intervals.}
+\label{fig:exp2}
+\end{figure}
+
+\paragraph{No speedup over AR.} As shown in Figure~\ref{fig:exp2} (left), no configuration
+is faster than AR (best: $0.97\times$ for the Dolma 16M pair at $\gamma=1$), and increasing
+$\gamma$ makes generation even slower (down to about $0.4\times$ at $\gamma=8$). To explain
+this, we follow Appendix~A.3 of the original paper and compare the walltime formula of
+Section~\ref{par:walltime} with our measurements (Table~\ref{tab:alpha_c}). We estimate
+$\alpha$ as the mean overlap $\sum_x \min(p(x), q(x))$ (Corollary~3.6 of the paper), and $c$
+by regressing each generation's latency on its number of target and draft calls, assuming,
+as the paper does, that a target call costs the same regardless of how many tokens it
+verifies. Predictions match the measurements within about 7\%. Although the OLMo drafts are
+reasonably accurate ($\alpha \approx 0.50$--$0.67$, as in Experiment~\ref{sec:exp1}), they
+are also expensive ($c = 0.45$--$0.68$, versus $c = 0.02$--$0.11$ on TPU in the paper), so
+$\alpha \approx c$ and, as stated in Section~\ref{par:walltime}, at best a tie can be
+expected. Larger $\gamma$ only makes it worse: each extra proposal costs $c$ but is accepted
+with probability $\alpha^k$, which decreases quickly. This also explains why the 16M draft
+beats the 150M one despite its lower $\alpha$: it is much cheaper.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccccc}
+\hline
+ & & & \multicolumn{2}{c}{$\gamma=1$} & \multicolumn{2}{c}{$\gamma=8$} \\
+\cline{4-5} \cline{6-7}
+Setup & $\alpha$ & $c$ & Pred. & Meas. & Pred. & Meas. \\
+\hline
+GPT-2 + DistilGPT2 & 0.60 & 0.19 & 1.35 & 1.29 & 0.98 & 0.99 \\
+OLMo 1B + 150M     & 0.67 & 0.68 & 1.00 & 0.93 & 0.46 & 0.44 \\
+OLMo 1B + 16M      & 0.50 & 0.45 & 1.03 & 0.96 & 0.43 & 0.42 \\
+\hline
+\end{tabular}
+\caption{Predicted (formula of Section~\ref{par:walltime}) and measured speedup over AR
+decoding; values below 1 are slower than AR. $\alpha$: acceptance rate; $c$: draft-to-target
+cost ratio. OLMo rows are matched-corpus pairs; GPT-2 (Experiment~\ref{sec:exp1}) is shown
+for reference.}
+\label{tab:alpha_c}
+\end{table}
+
+\section{Limitations and conclusion}          % 4 - Salva & Mattia
+
+\section{Use of AI assistants}               
+%% To Code
+%% To refine the english from our own report
+
+\section*{References}                         % sin número
+
+\end{document}
+
+Since the weights of $M_p$ and the KV cache can be read once per execution of the algorithm, the number of memory accesses to read them decreases by this same factor.
+
+In the paper's experiments, where $M_q$ is typically a couple of orders of magnitude smaller than $M_p$, $c$ was always less than $0.05$ and often negligibly close to $0$.
+
+Speculative decoding shows us that it is possible to equip autoregressive models with parallelizable subtasks without breaking causality,

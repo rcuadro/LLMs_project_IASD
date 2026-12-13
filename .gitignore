@@ -5,3 +5,8 @@ __pycache__/
 .ipynb_checkpoints/
 *.egg-info/
 run.lock
+report/main.aux
+report/main.fdb_latexmk
+report/main.fls
+report/main.log
+report/main.synctex.gz
