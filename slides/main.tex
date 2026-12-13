@@ -1,0 +1,569 @@
+% From the repository root: latexmk -cd -pdf slides/main.tex
+% Change "hide notes" to "show notes" to include the timed speaker notes.
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta}
+\graphicspath{{../report/figures/}{report/figures/}}
+
+\definecolor{slideblue}{HTML}{D2E6F5}
+\definecolor{inkblue}{HTML}{164A72}
+\definecolor{muted}{HTML}{505C66}
+\definecolor{warm}{HTML}{A34D35}
+
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=inkblue}
+\setbeamercolor{frametitle}{fg=black,bg=slideblue}
+\setbeamercolor{cover title}{fg=black,bg=slideblue}
+\setbeamercolor{footline}{fg=black,bg=slideblue}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=6mm,dp=3mm,leftskip=3mm]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}%
+}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=3.3mm,dp=2.3mm,rightskip=3mm]{footline}
+    \hfill\scriptsize\insertframenumber
+  \end{beamercolorbox}%
+}
+\setbeameroption{hide notes}
+
+\title{Fast Inference from Transformers via Speculative Decoding}
+\author{Mattia Secondino Bolognone \and Rodrigo Cuadro Lopez \and
+  Joao Ribeiro de Azevedo \and Salvador de la Torre Gonzalez}
+\date{December 2026}
+\hypersetup{pdfauthor={Mattia Secondino Bolognone, Rodrigo Cuadro Lopez,
+  Joao Ribeiro de Azevedo, Salvador de la Torre Gonzalez}}
+
+\pgfplotsset{
+  result axis/.style={
+    width=\linewidth,height=3.65cm,
+    axis lines=left,xmin=0.65,xmax=8.35,
+    xtick={1,2,4,8},xlabel={Proposal length $\gamma$},
+    ymajorgrids,major grid style={black!12},
+    tick align=outside,tick style={black!50},
+    tick label style={font=\scriptsize},
+    label style={font=\scriptsize},
+    legend style={
+      font=\scriptsize,draw=none,fill=none,
+      at={(0.5,-0.43)},anchor=north,legend columns=2,
+      /tikz/every even column/.append style={column sep=0.18cm}
+    },
+    every axis plot/.append style={semithick,mark size=1.4pt}
+  }
+}
+
+\begin{document}
+
+\section{Mattia}
+
+% 1
+\begin{frame}
+  \centering
+  \begin{beamercolorbox}[wd=\textwidth,sep=3mm,center]{cover title}
+    \Large\bfseries Fast Inference from Transformers\\
+    via Speculative Decoding
+  \end{beamercolorbox}
+  \vspace{4mm}
+  \small Leviathan, Kalman and Matias \quad $\cdot$ \quad ICML 2023
+
+  \vspace{4mm}
+  \normalsize
+  \begin{tabular}{c}
+    Mattia Secondino Bolognone\\
+    Rodrigo Cuadro Lopez\\
+    Joao Ribeiro de Azevedo\\
+    Salvador de la Torre Gonzalez
+  \end{tabular}
+
+  \vspace{3mm}
+  \small IASD LLM project \quad $\cdot$ \quad December 2026
+
+  \note{\textbf{Mattia \quad 0:00--0:15}\par
+    We studied speculative decoding, a way to accelerate Transformer inference
+    while preserving the target model’s output distribution. We will explain
+    why it works, assess the paper’s evidence, and present two experiments.}
+\end{frame}
+
+% 2
+\begin{frame}{Speculative decoding}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering
+      {\large\bfseries Problem: high cost\par}
+      \small Autoregression runs one pass per token.\par
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      {\large\bfseries Idea\par}
+      \small A fast drafting model proposes.\\The target model checks.\par
+    \end{column}
+  \end{columns}
+
+  \vspace{4mm}
+  {\centering\small Example continuation of \textit{The cat sat}.\par}
+  \vspace{3mm}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1.9cm,y=1cm]
+        \path[use as bounding box] (0,-0.83) rectangle (3,2.1);
+        \node[anchor=west,font=\scriptsize] at (0,1.02) {Target $M_p$};
+
+        \fill[slideblue!45] (0,0.1) rectangle (3,0.8);
+        \foreach \step/\word in {1/on,2/the,3/mat} {
+          \node at ({\step-0.5},0.47) {\word};
+          \node[font=\scriptsize,text=muted] at ({\step-0.5},-0.12) {Pass \step};
+        }
+        \draw[inkblue!60] (0,0.1) rectangle (3,0.8);
+        \foreach \position in {1,2}
+          \draw[inkblue!60] (\position,0.1) -- (\position,0.8);
+
+        \draw[-{Stealth[length=2mm]},black!55] (0,-0.48) -- (3,-0.48);
+        \node[anchor=north east,font=\scriptsize,text=muted] at (3,-0.52) {Pass order};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1.9cm,y=1cm]
+        \path[use as bounding box] (0,-0.83) rectangle (3,2.1);
+        \node[anchor=west,font=\scriptsize] at (0,1.94) {Draft $M_q$};
+        \node[text=muted] at (0.5,1.54) {on};
+        \node[text=muted] at (1.5,1.54) {the};
+        \node[text=warm] at (2.5,1.54) {roof};
+        \node[anchor=west,font=\scriptsize] at (0,1.02) {Target $M_p$};
+
+        \filldraw[fill=slideblue,draw=inkblue!60] (0,0.1) rectangle (3,0.8);
+        \node at (0.5,0.47) {on};
+        \node at (1.5,0.47) {the};
+        \node[text=warm] at (2.5,0.47) {mat};
+        \node[font=\scriptsize,text=muted] at (1.5,-0.12) {Pass 1};
+
+        \draw[-{Stealth[length=2mm]},black!55] (0,-0.48) -- (3,-0.48);
+        \node[anchor=north east,font=\scriptsize,text=muted] at (3,-0.52) {Pass order};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+
+  \note{\textbf{Mattia \quad 0:15--1:25}\par
+    Both columns start with the prefix \emph{The cat sat}. On the left,
+    the target has to produce \emph{on}, \emph{the}, and \emph{mat} in three
+    sequential passes. Even with a KV cache, it needs each token before
+    it can generate the next one.
+
+    On the right, a faster draft proposes \emph{on the roof}. Those draft
+    steps are sequential too. The tentative tokens give the target the
+    history it needs to score all three positions in one causal forward
+    pass. In this example, the acceptance rule keeps \emph{on the} and
+    rejects \emph{roof}. The correction is \emph{mat}. We have committed
+    three tokens with one target pass.}
+\end{frame}
+
+% 3
+\begin{frame}{Why the output distribution is preserved}
+  At a fixed prefix, let $p$ be the target distribution and $q$ the draft.
+
+  \vspace{3mm}
+  \textbf{Accept} $x\sim q$ with probability $\min(1,p(x)/q(x))$.
+
+  \medskip
+  \textbf{On rejection}, sample from $p'(x)=\mathrm{norm}(\max(0,p(x)-q(x)))$.
+
+  \medskip
+  The acceptance probability is $\beta=\sum_x\min(p(x),q(x))$.
+  \[
+    P(x=x') =
+      \underbrace{q(x')\min\!\left(1,\frac{p(x')}{q(x')}\right)}_{\text{accepted proposal}}
+      + \underbrace{(1-\beta)\frac{p(x')-\min(p(x'),q(x'))}{1-\beta}}_{\text{rejection and correction}}
+      = \boxed{p(x')}.
+  \]
+
+  \small The same argument applies at each prefix.
+
+  \note{\textbf{Mattia \quad 1:25--2:30}\par
+    Use the notation from the report. At this prefix, beta is the total
+    probability of accepting a proposal. For a particular token x prime,
+    multiplying the draft probability by the acceptance probability gives
+    its accepted mass, the minimum of p and q. With probability one minus
+    beta, we reject and sample from p prime. Its numerator is the positive
+    difference between p and q. Its denominator is the total missing mass,
+    which is one minus beta. That leaves exactly the mass needed to recover
+    p for x prime. If beta is one, every proposal is accepted.
+
+    The same argument applies along the generated sequence. After a
+    rejection, the rest of the block is discarded. If all the proposals
+    survive, we sample one extra token from the target. Rodri will now
+    discuss what the paper measured.}
+\end{frame}
+
+\section{Rodri}
+
+% 4
+\begin{frame}{What the paper measured}
+  English $\to$ German \quad $\cdot$ \quad Sampling ($T=1$) \quad $\cdot$ \quad T5-XXL target
+
+  \vspace{4mm}
+  \begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{@{}lccc@{}}
+      \toprule
+      & & \multicolumn{2}{c}{Speedup over T5X}\\
+      \cmidrule(lr){3-4}
+      \textbf{Draft} & \textbf{Mean acceptance $\alpha$} & Predicted & Measured\\
+      \midrule
+      T5-small & $62\%$ & $2.3\times$ & $2.6\times$\\
+      T5-large & $71\%$ & $2.0\times$ & $1.4\times$\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+
+  T5-large accepts more proposals and runs slower than T5-small. Its measured speedup is
+  \textbf{30\% below the prediction}.
+
+  \medskip
+  {\scriptsize\color{muted} Leviathan et al. (2023), Tables 2 and 4.}
+
+  \note{\textbf{Rodri \quad 2:30--3:15}\par
+    Take one task, English-to-German translation with sampling.
+    Alpha is the average probability that a draft proposal passes
+    the acceptance check. It rises from 62 to 71 percent with T5-large.
+    Each proposal also costs more, and measured speedup falls from
+    2.6 to 1.4. The timing model captures that trade-off, but for
+    T5-large it predicts a speedup of 2.0. The measured result is
+    30 percent below that. The gap varies across settings.}
+\end{frame}
+
+% 5
+\begin{frame}{What we liked about the paper}
+  \begin{itemize}
+    \setlength{\itemsep}{4mm}
+    \item \textbf{Easy and enjoyable to read.}\\
+      A clear structure, with proofs and detailed timing comparisons in the appendix.
+    \item \textbf{A small change with an exact guarantee.}\\
+      Existing models can be reused with no retraining.
+    \item \textbf{An interpretable model of speedup.}\\
+      The latency model shows how proposal acceptance and draft cost interact.
+  \end{itemize}
+
+  \note{\textbf{Rodri \quad 3:15--3:55}\par
+    We found the paper easy and enjoyable to read. It keeps the algorithm
+    and the main evidence in the body, while the appendix gives the proof
+    and a more detailed timing comparison. We also liked that the change
+    is confined to decoding. It reuses existing checkpoints and preserves
+    the target's sampling distribution. Finally, the timing model gives
+    us a way to interpret the measurements we just saw. A draft can be
+    more accurate and still be slower because each proposal costs more.}
+\end{frame}
+
+% 6
+\begin{frame}{What the paper leaves open}
+  \begin{itemize}
+    \setlength{\itemsep}{4mm}
+    \item \textbf{Same sampling settings for both models.}\\
+      Could an independently tuned draft temperature improve agreement?
+    \item \textbf{Shared training data.}\\
+      Could it bring the distributions closer and raise proposal acceptance $\alpha$?
+  \end{itemize}
+
+  \note{\textbf{Rodri \quad 3:55--5:00}\par
+    This leaves two ways to ask what makes the draft agree with the
+    target. One is at inference time. The paper applies the same
+    sampling settings to both models. If the draft puts too much or
+    too little probability on its favorite tokens, changing its
+    temperature independently might improve their agreement.
+
+    The other question is about training. If the two models learn from
+    the same corpus, they may assign more similar probabilities to the
+    same continuations. That should raise alpha, the acceptance
+    probability from the results slide. With longer blocks, a closer
+    draft could keep more of its proposals before the first rejection.
+    João will show how we tested the temperature question.}
+\end{frame}
+
+\section{Joao}
+
+% 7
+\begin{frame}{Implementation details}
+  \begin{description}
+    \setlength{\itemsep}{3.5mm}
+    \item[Cached AR] Target only, one token per forward pass.
+    \item[Cached SD] Draft $\gamma$ tokens, then verify the block in one target pass.
+    \item[KV rollback] Keep the accepted prefix in both caches.
+  \end{description}
+
+  \vspace{3mm}
+  \small RTX 2060 \quad $\cdot$ \quad Batch size 1 \quad $\cdot$ \quad FP16 weights, FP32 probabilities
+
+  \smallskip
+  \small Timed from prefill through generation, with 128 input and 128 output tokens.
+
+  \note{\textbf{Joao \quad 5:00--5:45}\par
+    Both paths cache the attention keys and values so they can reuse
+    committed context. The autoregressive baseline is the target-only
+    case in the same generation loop. For speculative decoding we keep one
+    cache per model. The draft builds the block sequentially and the target
+    evaluates it in one causal pass. After a rejection, we slice both
+    caches back to the accepted prefix. The next pass consumes the
+    correction.
+
+    The timing includes prefill for both models, sampling and cache handling.
+    We synchronize CUDA at the timing boundaries. Loading and warm-up happen
+    outside the timer. Every timed comparison generates the same token count.}
+\end{frame}
+
+% 8
+\begin{frame}{Experiment 1 \enspace Can draft temperature help?}
+  \textbf{GPT-2 Large} target, $T=1$
+  \quad $\cdot$ \quad
+  \textbf{DistilGPT2} draft, $\tau=0.5$ to $1.5$
+
+  \smallskip
+  Test $\gamma\in\{1,2,4,8\}$ on WikiText-2.
+
+  \vspace{3mm}
+  {\centering\small Illustrative distributions\par}
+  \smallskip
+
+  \pgfplotsset{
+    temperature example/.style={
+      width=\linewidth,height=3.85cm,
+      ybar=1.2pt,bar width=7pt,ymin=0,ymax=1,
+      symbolic x coords={A,B,C,D,E},xtick=data,enlarge x limits=0.14,
+      ytick={0,0.5,1},ylabel={Probability},axis lines*=left,
+      ymajorgrids,major grid style={black!12},
+      tick label style={font=\scriptsize},label style={font=\scriptsize}
+    }
+  }
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.45\textwidth}
+      \centering
+      \small Target $T=1$ \quad Draft $\tau=1$\par
+      \begin{tikzpicture}
+        \begin{axis}[temperature example]
+          \addplot[fill=inkblue,draw=none] coordinates
+            {(A,0.650) (B,0.130) (C,0.095) (D,0.075) (E,0.050)};
+          \addplot[fill=warm,draw=none] coordinates
+            {(A,0.880) (B,0.050) (C,0.030) (D,0.025) (E,0.015)};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.08\textwidth}
+      \centering
+      \Large\textcolor{muted}{$\longrightarrow$}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \centering
+      \small Target $T=1$ \quad Draft $\tau=1.5$\par
+      \begin{tikzpicture}
+        \begin{axis}[temperature example]
+          \addplot[fill=inkblue,draw=none] coordinates
+            {(A,0.650) (B,0.130) (C,0.095) (D,0.075) (E,0.050)};
+          % The draft probabilities on the left raised to 1/1.5 and normalized.
+          \addplot[fill=warm,draw=none] coordinates
+            {(A,0.7081) (B,0.1047) (C,0.0744) (D,0.0659) (E,0.0469)};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+
+  \smallskip
+  {\centering\scriptsize
+    \tikz[baseline=-0.5ex]\fill[inkblue] (0,0) rectangle (2.4mm,2mm);
+    \enspace Target
+    \qquad
+    \tikz[baseline=-0.5ex]\fill[warm] (0,0) rectangle (2.4mm,2mm);
+    \enspace Draft\par}
+
+  \note{\textbf{Joao \quad 5:45--6:30}\par
+    In this illustrative example, both models favor token A, but the draft
+    puts 88 percent on it and the target puts 65 percent on it. On the right
+    we heat only the draft to 1.5. Its peak drops to about 71 percent
+    and the distributions overlap more. The target stays at temperature one.
+    We use the adjusted q both to test proposals and to compute the residual,
+    so the exactness argument still applies.
+
+    We crossed five draft temperatures with four proposal lengths. We used
+    a separate calibration set to choose the fastest configuration with free
+    temperature and with temperature fixed at one. Then we compared on held-out
+    articles.}
+\end{frame}
+
+% 9
+\begin{frame}{Experiment 1 \enspace The default temperature wins}
+  \centering
+  \begin{minipage}{0.465\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{exp1_overlap_tau.pdf}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{0.465\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{exp1_speedup_gamma.pdf}
+  \end{minipage}
+
+  \vspace{2mm}
+  \textbf{$1.35\times$ over cached AR} at $\tau=1,\ \gamma=2$
+  \quad $\cdot$ \quad 95\% CI $[1.33,1.37]$
+
+  \note{\textbf{Joao \quad 6:30--7:30}\par
+    On the left we score the draft and target on the same target-generated
+    histories. The mean overlap peaks at temperature one, at about 0.60.
+    Each gray line is one of the 24 held-out articles. On the right is
+    paired speedup over cached autoregressive decoding. The horizontal
+    baseline is parity. The error bars use an article-level bootstrap.
+
+    Calibration picked the same setting whether temperature was free or
+    fixed. On test, temperature one and two draft tokens gave a speedup
+    of 1.35, about 26 percent less latency. Temperatures on either side
+    reduced overlap for this pair. Notice that longer blocks can erase the
+    speedup, even though they reduce calls to the target. The draft work
+    matters. Salva will look at what happens when we vary both draft
+    compatibility and size.}
+\end{frame}
+
+\section{Salva}
+
+% 10
+\begin{frame}{Experiment 2 \enspace Does sharing a corpus help?}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \textbf{DataDecide checkpoints}
+
+      \medskip
+      1B targets with 16M and 150M drafts\\[2mm]
+      $\gamma\in\{1,2,4,8\}$\\[2mm]
+      144 test documents across Wikipedia, web prose and Python
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering\small
+      \renewcommand{\arraystretch}{1.28}
+      \begin{tabular}{@{}lcc@{}}
+        \toprule
+        & \multicolumn{2}{c}{Draft corpus}\\
+        Target & Dolma & C4\\
+        \midrule
+        Dolma & \textbf{Matched} & Crossed\\
+        C4 & Crossed & \textbf{Matched}\\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+
+  \vspace{5mm}
+  \textbf{Hypothesis.} The matched-corpus advantage grows with block length.
+
+  \smallskip
+  \small One training seed per model configuration. Draft sizes differ in training budget.
+
+  \note{\textbf{Salva \quad 7:30--8:20}\par
+    We used DataDecide checkpoints trained on Dolma and C4. At each draft
+    size we crossed the two draft recipes with the two target recipes.
+    That gives both a within-target comparison and a balanced comparison
+    of matched versus crossed pairs. We measured four block lengths on
+    a fixed test set with equal numbers of Wikipedia, web, and Python documents.
+
+    There are two comparisons to keep in mind. First, how fast is each
+    configuration against the same target’s cached autoregressive baseline?
+    Second, for a given target, how much faster is a matched draft than
+    a crossed one? We combine the two within-target ratios geometrically.
+    Our hypothesis concerns whether this second ratio grows with block length.
+    Python was of interest because the recipes differ in code coverage.}
+\end{frame}
+
+% 11
+\begin{frame}{Experiment 2 \enspace Matching helps most on Python}
+  % Values from the final multidomain diagnostics.json (speedups and domain_affinity).
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering\small\textbf{Matched pairs vs.\ cached AR}\par
+      \begin{tikzpicture}
+        \begin{axis}[
+          result axis,ymin=0.35,ymax=1.06,ytick={0.4,0.6,0.8,1},
+          ylabel={Speedup}
+        ]
+          \addplot[black!55,densely dashed,forget plot] coordinates {(0.65,1) (8.35,1)};
+          \addplot[inkblue,mark=*] coordinates {(1,0.9547) (2,0.8471) (4,0.6448) (8,0.4161)};
+          \addlegendentry{16M}
+          \addplot[warm,mark=square*] coordinates {(1,0.9246) (2,0.8395) (4,0.6627) (8,0.4437)};
+          \addlegendentry{150M}
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering\small\textbf{Matched vs.\ crossed (150M)}\par
+      \begin{tikzpicture}
+        \begin{axis}[
+          result axis,ymin=0.96,ymax=1.6,ytick={1,1.2,1.4,1.6},
+          ylabel={Speedup ratio $G$}
+        ]
+          \addplot[black!55,densely dotted,forget plot] coordinates {(0.65,1) (8.35,1)};
+          \addplot[inkblue,mark=*] coordinates {(1,1.1462) (2,1.2709) (4,1.4037) (8,1.5453)};
+          \addlegendentry{Python}
+          \addplot[black,dashed,mark=square*] coordinates {(1,1.0546) (2,1.0951) (4,1.1396) (8,1.1867)};
+          \addlegendentry{All domains}
+          \addplot[inkblue!50,mark=triangle*] coordinates {(1,1.0192) (2,1.0313) (4,1.0443) (8,1.0586)};
+          \addlegendentry{Wikipedia}
+          \addplot[warm,mark=diamond*] coordinates {(1,1.0040) (2,1.0019) (4,1.0096) (8,1.0217)};
+          \addlegendentry{Web prose}
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+
+  \vspace{1mm}
+  \centering Best pairing reached \textbf{$0.97\times$} vs.\ cached AR (Dolma 16M, $\gamma=1$).
+
+  \note{\textbf{Salva \quad 8:20--9:15}\par
+    Start on the left. Even the matched pairs are below the autoregressive
+    baseline. The lines average the two matched pairs at each size.
+    The best individual pairing was the 16M Dolma draft with the Dolma
+    target and a single proposal, at 0.97 times across domains.
+
+    On the right, one means equal speed for matched and crossed pairs.
+    For 150M drafts the aggregate ratio goes from 1.05 to 1.19 between one
+    and eight proposals. Python drives most of that gain, especially for
+    the Dolma target. Python with the 150M draft reaches 1.55 on this
+    relative measure. The 16M drafts show a smaller aggregate interaction.
+    Sharing the corpus made long blocks less costly relative to crossing
+    the corpora. Generation still slowed down as we increased block length.}
+\end{frame}
+
+% 12
+\begin{frame}{Conclusions and limitations}
+  \begin{itemize}
+    \setlength{\itemsep}{4mm}
+    \item \textbf{Draft temperature.}
+      For GPT-2 Large and DistilGPT2, the selected setup used the default draft
+      temperature and two proposals, achieving a clear $1.35\times$ speedup
+      over cached AR on held-out articles.
+    \item \textbf{Corpus affinity.}
+      In our DataDecide tests, matched pairs had a relative advantage over crossed
+      pairs, especially on Python, while every tested configuration was slower
+      than cached AR when averaged across domains.
+    \item \textbf{Limitations.}
+      The timing results are specific to the tested checkpoints and inference setup.
+  \end{itemize}
+
+  \note{\textbf{Salva \quad 9:15--10:00}\par
+    With GPT-2 Large and DistilGPT2, calibration picked the same setup
+    with or without temperature tuning. It used the default temperature
+    and two proposals, and the speedup was consistent on held-out articles.
+    That result applies to this pair and the settings we tested.
+
+    With DataDecide, matched pairs performed better relative to crossed
+    pairs, especially on Python. Across domains, even the best configuration
+    stayed below parity with cached autoregressive decoding. The size of
+    these gains can vary with the hardware, batch size and model pair.}
+\end{frame}
+
+\end{document}
