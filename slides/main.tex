@@ -276,7 +276,8 @@
   \end{itemize}
 
   \note{\textbf{Rodri \quad 3:55--5:00}\par
-    This leaves two ways to ask what makes the draft agree with the
+    Other than leaving batched serving and decoder-only wall-time benchmarks
+    untested, the paper leaves two ways to ask what makes the draft agree with the
     target. One is at inference time. The paper applies the same
     sampling settings to both models. If the draft puts too much or
     too little probability on its favorite tokens, changing its
@@ -556,8 +557,9 @@
     costs compared with the target. The paper shows you only gain when
     alpha is larger than c. With GPT-2, alpha is 0.60 and c only 0.19, so
     we get 1.35 times. With DataDecide, alpha and c are almost equal, so at
-    best we tie. And the formula predicts our measurements within 8 percent.
-    The matched draft is accurate enough, it is just too expensive on our GPU.}
+    best we tie. And the formula predicts our measurements within 7 to 8 percent.
+    The matched draft is accurate enough, it is just too expensive on our GPU, likely because eager-mode kernel overhead at batch size of 1 introduces additional
+    latency even for the tiny draft}
 \end{frame}
 
 % 12
@@ -576,7 +578,7 @@
       draft transformations than temperature.
     \item \textbf{Corpus affinity (DataDecide).} A shared corpus helps relative to a
       crossed one, growing with $\gamma$ and mostly on Python. But $\alpha \approx c$,
-      so there is no speedup , exactly as the paper's formula predicts.
+      so there is no speedup, exactly as the paper's formula predicts.
       \item \textbf{Scope and next steps.} Our 6\,GB GPU limits the target size, so the
       draft is relatively expensive. A larger target or a cheaper draft (e.g.\ a draft
       for the draft) would lower $c$ and could turn the measured affinity into real speedup.

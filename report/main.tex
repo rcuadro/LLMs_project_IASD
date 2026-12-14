@@ -1,5 +1,5 @@
 \documentclass[10pt]{article}
-\usepackage[margin=0.85in]{geometry}
+\usepackage[margin=0.80in]{geometry}
 \usepackage{graphicx}
 \usepackage{subcaption}
 \usepackage{amsmath, amssymb}
@@ -117,7 +117,7 @@ GPU; the other checkpoints wait in CPU memory and are moved outside the timer.
 Latency is measured with CUDA synchronization and covers the prefill of both
 models, drafting, verification, sampling and cache rollback; model loading,
 tokenization, warm-up and diagnostics are excluded. Conditions run in random
-order within each document and seed, to avoid systematic order effects.
+order within each document and seed, to avoid systematic order effects. Before benchmarking, we validated sampling exactness, KV-cache rollback, and alignment with a CPU unit-test suite and GPU smoke checks across all model pairings.
 
 \section{Experiments and results}            
 % small paragraph to introoduce section 4 Salva
@@ -126,8 +126,7 @@ order within each document and seed, to avoid systematic order effects.
 We ran two experiments with our implementation of Algorithm~\ref{alg:specdecode} on the
 setup described in Section~\ref{sec:impl}. In both, prompts have 128 tokens, exactly 128 new
 tokens are generated, and the target temperature is 1. We compare speculative decoding (SD)
-with cached autoregressive (AR) decoding and report the speedup $S = t_{\text{AR}} / t_{\text{SD}}$
-averaged over documents (values above 1 mean SD is faster). Each configuration is run three
+with cached autoregressive (AR) decoding and report the paired geometric-mean speedup over documents, obtained by averaging the log of $S = t_{\text{AR}} / t_{\text{SD}}$ and exponentiating (values above 1 mean SD is faster). Each configuration is run three
 times per document with different random seeds.
 
 
@@ -181,12 +180,14 @@ tokens and increasing the number of rejections.
   \label{fig:temp}
 \end{figure}
 
-We use GPT-2 Large~\cite{gpt2} as the target and DistilGPT2~\cite{distilgpt2} as the draft, which share the
-same tokenizer. We vary the draft temperature over values colder and hotter
-than the target's, combined with different proposal lengths $\gamma$, and
-compare every configuration with cached AR. The best configuration was chosen
-in a calibration phase and only then evaluated on new articles, so that the
-choice was not influenced by the test data.
+We use GPT-2 Large (774M parameters)~\cite{gpt2} as the target and DistilGPT2
+(82M)~\cite{distilgpt2} as the draft, which share the same tokenizer
+($\approx 9.4\times$ size ratio, versus $\approx 143\times$ for
+T5-XXL/T5-small in the original work). We combine five draft temperatures
+$\tau \in \{0.5, 0.75, 1, 1.25, 1.5\}$ with $\gamma \in \{1, 2, 4, 8\}$ and test them against
+cached AR. The best configuration was selected on 12 WikiText-2 validation
+articles (calibration) and then evaluated on 24 held-out test articles,
+preventing test-set selection bias.
 
 Speculative decoding does accelerate inference: the selected configuration,
 $\tau = 1$ and $\gamma = 2$, reaches about $1.35\times$, i.e.\ roughly 26\%
@@ -255,11 +256,12 @@ Section~\ref{par:walltime} with our measurements (Table~\ref{tab:alpha_c}). We e
 $\alpha$ as the mean overlap $\sum_x \min(p(x), q(x))$ (see Subsection~\ref{subsec:theory}), and $c$
 by regressing each generation's latency on its number of target and draft calls, assuming,
 as the paper does, that a target call costs the same regardless of how many tokens it
-verifies. Predictions match the measurements within about 7\%. Although the OLMo drafts are
+verifies. Predictions match the measurements within about 7--8\%. Although the OLMo drafts are
 reasonably accurate ($\alpha \approx 0.50$--$0.67$, as in Experiment~1), they
 are also expensive ($c = 0.45$--$0.68$, versus $c = 0.02$--$0.11$ on TPU in the paper), so
 $\alpha \approx c$ and, according to the wall-time condition in Section~\ref{par:walltime}, at best a tie can be
-expected. Larger $\gamma$ only makes it worse: each extra proposal costs $c$ but is accepted
+expected. Because our models run in eager PyTorch at batch size~1 on a consumer GPU, fixed per-layer kernel overhead likely creates additional latency that prevents even the 16M draft (26.5M stored
+parameters vs.\ 1.28B for the target) from scaling down proportionally; we leave this as a systems hypothesis since we did not record component-level profiles. Larger $\gamma$ only makes it worse: each extra proposal costs $c$ but is accepted
 with probability $\alpha^k$, which decreases quickly. This also explains why the 16M draft
 beats the 150M one despite its lower $\alpha$: it is much cheaper.
 
@@ -304,7 +306,7 @@ At pretraining time, matching corpora in DataDecide improved relative performanc
 We used OpenAI's Codex and Claude Code at several stages of the project to help us focus on its
 most instructive aspects. While studying the paper, we consulted them to clarify its main ideas
 and improve our understanding of the proposed method. We used them as coding agents to write
-the code needed to run the experiments and asked them to review our ideas for inaccuracies.
+the code needed to run the experiments (which we independently verified through unit tests and GPU smoke checks), and asked them to review our ideas for inaccuracies.
 When preparing the report and slides, we used them to refine the English and format both documents.
 The ideas we developed and the decisions we made throughout the project were our own.
 
