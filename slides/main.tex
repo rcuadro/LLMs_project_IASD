@@ -561,31 +561,43 @@
 \end{frame}
 
 % 12
-\begin{frame}{Conclusions and limitations}
+\begin{frame}{Conclusions}
+  \begin{center}
+    \fbox{\parbox{0.86\textwidth}{\centering\vspace{1mm}
+      \textbf{Speedup needs both:} high agreement ($\alpha$) \textbf{and} a cheap draft ($c \ll \alpha$)
+    \vspace{1mm}}}
+  \end{center}
+
+  \medskip
   \begin{itemize}
-    \setlength{\itemsep}{4mm}
-    \item \textbf{Draft temperature.}
-      For GPT-2 Large and DistilGPT2, the selected setup used the default draft
-      temperature and two proposals, achieving a clear $1.35\times$ speedup
-      over cached AR on held-out articles.
-    \item \textbf{Corpus affinity.}
-      In our DataDecide tests, matched pairs had a relative advantage over crossed
-      pairs, especially on Python, while every tested configuration was slower
-      than cached AR when averaged across domains.
-    \item \textbf{Limitations.}
-      The timing results are specific to the tested checkpoints and inference setup.
+    \setlength{\itemsep}{3mm}
+    \item \textbf{Draft temperature (GPT-2).} $\tau = 1$ already maximizes overlap:
+      $1.35\times$ faster than cached AR. Gains on the sampling side may need richer
+      draft transformations than temperature.
+    \item \textbf{Corpus affinity (DataDecide).} A shared corpus helps relative to a
+      crossed one, growing with $\gamma$ and mostly on Python. But $\alpha \approx c$,
+      so there is no speedup , exactly as the paper's formula predicts.
+      \item \textbf{Scope and next steps.} Our 6\,GB GPU limits the target size, so the
+      draft is relatively expensive. A larger target or a cheaper draft (e.g.\ a draft
+      for the draft) would lower $c$ and could turn the measured affinity into real speedup.
   \end{itemize}
 
   \note{\textbf{Salva \quad 9:15--10:00}\par
-    With GPT-2 Large and DistilGPT2, calibration picked the same setup
-    with or without temperature tuning. It used the default temperature
-    and two proposals, and the speedup was consistent on held-out articles.
-    That result applies to this pair and the settings we tested.
+    Both experiments point to the same lesson: to get a speedup, the draft
+    must agree with the target, a high alpha, and it must also be cheap,
+    a small c.
 
-    With DataDecide, matched pairs performed better relative to crossed
-    pairs, especially on Python. Across domains, even the best configuration
-    stayed below parity with cached autoregressive decoding. The size of
-    these gains can vary with the hardware, batch size and model pair.}
+    With GPT-2, temperature 1 was already the best match, and we got 1.35
+    times. Changing the temperature does not help; if anything can, it will
+    be richer transformations of the draft distribution.
+
+    With DataDecide, sharing the corpus does help, especially for code and
+    longer proposals. But with the small targets our GPU can fit, the drafts
+    cost almost as much as they save, and there is no speedup, exactly as the
+    paper's formula predicts. Future work could lower c with a larger target
+    or a cheaper draft, for example a draft for the draft, as the authors suggest.
+    Thank you.
+    Thank you.}
 \end{frame}
 
 \end{document}
