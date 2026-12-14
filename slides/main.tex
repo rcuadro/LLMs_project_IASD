@@ -211,34 +211,48 @@
 \begin{frame}{What the paper measured}
   English $\to$ German \quad $\cdot$ \quad Sampling ($T=1$) \quad $\cdot$ \quad T5-XXL target
 
-  \vspace{4mm}
-  \begin{center}
-    \small
-    \renewcommand{\arraystretch}{1.25}
-    \begin{tabular}{@{}lccc@{}}
-      \toprule
-      & & \multicolumn{2}{c}{Speedup over T5X}\\
-      \cmidrule(lr){3-4}
-      \textbf{Draft} & \textbf{Mean acceptance $\alpha$} & Predicted & Measured\\
-      \midrule
-      T5-small & $62\%$ & $2.3\times$ & $2.6\times$\\
-      T5-large & $71\%$ & $2.0\times$ & $1.4\times$\\
-      \bottomrule
-    \end{tabular}
-  \end{center}
+  \vspace{7mm}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.59\textwidth}
+      \centering\small
+      \renewcommand{\arraystretch}{1.35}
+      \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        & & & \multicolumn{2}{c}{Speedup over T5X}\\
+        \cmidrule(lr){4-5}
+        \textbf{Draft} & $\alpha$ & $c$ & Predicted & Measured\\
+        \midrule
+        T5-small & 0.62 & 0.02 & $2.3\times$ & $2.6\times$\\
+        T5-large & 0.71 & 0.11 & $2.0\times$ & $1.4\times$\\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \[
+        S_{\mathrm{pred}} = \frac{1-\alpha^{\gamma+1}}{(1-\alpha)(1+\gamma c)}
+      \]
+      \centering\scriptsize
+      \begin{tabular}{@{}ll@{}}
+        $\alpha$ & Mean acceptance probability\\
+        $c$ & Draft-to-target step time ratio\\
+        $\gamma$ & Proposals per block
+      \end{tabular}\par
+    \end{column}
+  \end{columns}
 
+  \vspace{5mm}
   T5-large accepts more proposals and runs slower than T5-small. Its measured speedup is
   \textbf{30\% below the prediction}.
 
-  \medskip
+  \vspace{4mm}
   {\scriptsize\color{muted} Leviathan et al. (2023), Tables 2 and 4.}
 
   \note{\textbf{Rodri \quad 2:30--3:15}\par
     Take one task, English-to-German translation with sampling.
     Alpha is the average probability that a draft proposal passes
     the acceptance check. It rises from 62 to 71 percent with T5-large.
-    Each proposal also costs more, and measured speedup falls from
-    2.6 to 1.4. The timing model captures that trade-off, but for
+    The relative step cost c rises from 0.02 to 0.11, and measured
+    speedup falls from 2.6 to 1.4. The timing model captures that trade-off, but for
     T5-large it predicts a speedup of 2.0. The measured result is
     30 percent below that. The gap varies across settings.}
 \end{frame}
@@ -248,11 +262,12 @@
   \begin{itemize}
     \setlength{\itemsep}{4mm}
     \item \textbf{Easy and enjoyable to read.}\\
-      A clear structure, with proofs and detailed timing comparisons in the appendix.
+      Clear structure, informative figures and a rich appendix with proofs and timing comparisons.
     \item \textbf{A small change with an exact guarantee.}\\
-      Existing models can be reused with no retraining.
-    \item \textbf{An interpretable model of speedup.}\\
-      The latency model shows how proposal acceptance and draft cost interact.
+      Existing models can be reused without retraining while preserving
+      the target's output distribution exactly.
+    \item \textbf{Makes the compute trade-off explicit.}\\
+      Lower latency can come at the cost of more arithmetic operations, especially when $\alpha$ is low.
   \end{itemize}
 
   \note{\textbf{Rodri \quad 3:15--3:55}\par
@@ -260,34 +275,49 @@
     and the main evidence in the body, while the appendix gives the proof
     and a more detailed timing comparison. We also liked that the change
     is confined to decoding. It reuses existing checkpoints and preserves
-    the target's sampling distribution. Finally, the timing model gives
-    us a way to interpret the measurements we just saw. A draft can be
-    more accurate and still be slower because each proposal costs more.}
+    the target's sampling distribution. The paper also makes the compute
+    trade-off explicit. Parallel verification can reduce latency for one
+    request while increasing the total work and hurting throughput on a
+    saturated server.}
 \end{frame}
 
 % 6
 \begin{frame}{What the paper leaves open}
-  \begin{itemize}
-    \setlength{\itemsep}{4mm}
-    \item \textbf{Same sampling settings for both models.}\\
-      Could an independently tuned draft temperature improve agreement?
-    \item \textbf{Shared training data.}\\
-      Could it bring the distributions closer and raise proposal acceptance $\alpha$?
-  \end{itemize}
+  \noindent\textcolor{black}{\large\textbf{Can we bring the draft distribution closer to the target?}}\par
+
+  \medskip
+  Two ways to change it
+
+  \vspace{4mm}
+  \setlength{\fboxsep}{3mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \colorbox{slideblue}{\parbox[t][22mm][t]{\dimexpr\linewidth-2\fboxsep\relax}{%
+        \raggedright\textbf{A posteriori}\par\medskip
+        Can we bring the distributions closer by sharpening or flattening the draft's predictions?%
+      }}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \colorbox{slideblue}{\parbox[t][22mm][t]{\dimexpr\linewidth-2\fboxsep\relax}{%
+        \raggedright\textbf{A priori}\par\medskip
+        How much does draft--target agreement change when their training corpora differ?%
+      }}
+    \end{column}
+  \end{columns}
 
   \note{\textbf{Rodri \quad 3:55--5:00}\par
-    Other than leaving batched serving and decoder-only wall-time benchmarks
-    untested, the paper leaves two ways to ask what makes the draft agree with the
-    target. One is at inference time. The paper applies the same
+    Our two experiments ask how changing the draft distribution might
+    improve agreement with the target. One approach is at inference time.
+    The paper applies the same
     sampling settings to both models. If the draft puts too much or
     too little probability on its favorite tokens, changing its
     temperature independently might improve their agreement.
 
-    The other question is about training. If the two models learn from
-    the same corpus, they may assign more similar probabilities to the
-    same continuations. That should raise alpha, the acceptance
-    probability from the results slide. With longer blocks, a closer
-    draft could keep more of its proposals before the first rejection.
+    The other question is about training. The paper's T5 models share
+    the C4 pretraining corpus. We vary whether the draft and target
+    share a corpus and test how much that affects agreement. A closer
+    draft could keep more proposals before the first rejection, which
+    may matter especially for longer blocks.
     João will show how we tested the temperature question.}
 \end{frame}
 

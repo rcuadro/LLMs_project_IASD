@@ -1,4 +1,4 @@
-\documentclass[10pt]{article}
+\documentclass[a4paper,10pt]{article}
 \usepackage[margin=0.80in]{geometry}
 \usepackage{graphicx}
 \usepackage{subcaption}
@@ -71,7 +71,7 @@ Any classic sampling technique, such as greedy decoding or top-$k$, can be used,
 
 \textit{Adaptive computation} algorithms like Wisdom of Committees channel less compute steps for easier generation steps, but they do so using heuristics that lose the guarantee of identical probabilities. Previous parallel methods take advantage of speculative execution, but require retraining and changing the architecture, and do not support a stochastic setting (temperature $\neq 0$). The authors also mention quantization and Multi-Query Attention, which we studied as methods that also target the memory-bandwidth bottleneck while not increasing FLOPs.
 
-Overall, the paper has a clean structure and was a clear read. The key lesson that we learned as a team is that sequential generation in Transformers must not necessarily be dealt with through architectural modifications, such as the convolution-attention hybrids in Arora et al., 2024~\cite{arora2024}. Architecture-agnostic improvements make speculative decoding a universal tool in language generation that guarantees identical outputs (in exact arithmetic, for any $M_q$ sharing the same vocabulary): in any case, verifying $k$ tokens is far cheaper than generating $k$ tokens sequentially.
+Overall, the paper has a clean structure and was a clear read. The key lesson that we learned as a team is that sequential generation in Transformers must not necessarily be dealt with through architectural modifications, such as the convolution-attention hybrids in Arora et al., 2024~\cite{arora2024}. Architecture-agnostic improvements make speculative decoding a universal tool in language generation that guarantees identical output distribution (in exact arithmetic, for any $M_q$ sharing the same vocabulary): verifying $k$ tokens is cheaper than generating them sequentially.
 
 
 \section{Implementation}                     % 3 - Joao
@@ -198,7 +198,7 @@ the target (Table~\ref{tab:alpha_c}), so part of the time saved on the large mod
 small one. Through theoretical derivations and empirical experiments, the original paper confirms that high speedup is usually associated with smaller, more efficient approximation models (see Subsection~\ref{subsec:results}). Hardware, model sizes and implementation also differ, so the gap is
 not due to a single factor.
 
-The best temperature was $\tau = 1$, the same as the target's. Cooling or
+Among the temperatures we tested, the best was $\tau = 1$, the same as the target's. Cooling or
 heating the draft only reduces the overlap between the draft and target
 distributions (Fig.~\ref{fig:temp-overlap}), and this happens in every article,
 not only on average. We interpret this as DistilGPT2 being neither
@@ -308,7 +308,7 @@ most instructive aspects. While studying the paper, we consulted them to clarify
 and improve our understanding of the proposed method. We used them as coding agents to write
 the code needed to run the experiments (which we independently verified through unit tests and GPU smoke checks), and asked them to review our ideas for inaccuracies.
 When preparing the report and slides, we used them to refine the English and format both documents.
-The ideas we developed and the decisions we made throughout the project were our own.
+The ideas we developed and the decisions we made throughout the project were always our own.
 
 \begin{thebibliography}{9}\small
 
