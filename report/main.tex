@@ -104,8 +104,8 @@ the cache rollback: after each verification, both the draft and the target
 caches are cropped to the accepted prefix by slicing their sequence axis,
 discarding the rejected tokens and keeping only the accepted ones, without
 recomputing anything. Both methods run in the same generation routine (AR is
-the case with no proposals), so they share model calls, caches, sampling code
-and timer.
+the case with no proposals), so they share model calls, cache handling, sampling
+code and timer.
 
 \paragraph{Experimental setup.}
 All experiments ran on a single machine with an NVIDIA GeForce RTX~2060
@@ -133,7 +133,7 @@ times per document with different random seeds.
 \subsection{Experiment 1: draft temperature} % 4.1 - Joao
 \label{sec:exp1}
 
-For our experiment, we tested the idea proposed in Subsection~\ref{subsec:acceleration}. The paper always applies the
+\paragraph{Motivation.} For our experiment, we tested the idea proposed in Subsection~\ref{subsec:acceleration}. The paper always applies the
 same temperature to the target and the draft; we instead fix the target
 temperature ($T = 1$) and vary only the draft temperature $\tau$. Temperature
 affects acceptance: by changing the draft temperature, we may bring the draft's
@@ -180,7 +180,7 @@ tokens and increasing the number of rejections.
   \label{fig:temp}
 \end{figure}
 
-We use GPT-2 Large (774M parameters)~\cite{gpt2} as the target and DistilGPT2
+\paragraph{Experimental design.} We use GPT-2 Large (774M parameters)~\cite{gpt2} as the target and DistilGPT2
 (82M)~\cite{distilgpt2} as the draft, which share the same tokenizer
 ($\approx 9.4\times$ size ratio, versus $\approx 143\times$ for
 T5-XXL/T5-small in the original work). We combine five draft temperatures
@@ -189,7 +189,7 @@ cached AR. The best configuration was selected on 12 WikiText-2 validation
 articles (calibration) and then evaluated on 24 held-out test articles,
 preventing test-set selection bias.
 
-Speculative decoding does accelerate inference: the selected configuration,
+\paragraph{Results.} Speculative decoding does accelerate inference: the selected configuration,
 $\tau = 1$ and $\gamma = 2$, reaches about $1.35\times$, i.e.\ roughly 26\%
 lower latency than cached AR, and the gain is consistent across all articles.
 The speedup nevertheless stays below the one reported in the paper. Our choice

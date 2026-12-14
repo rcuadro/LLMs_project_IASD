@@ -325,14 +325,42 @@
 
 % 7
 \begin{frame}{Implementation details}
-  \begin{description}
-    \setlength{\itemsep}{3.5mm}
-    \item[Cached AR] Target only, one token per forward pass.
-    \item[Cached SD] Draft $\gamma$ tokens, then verify the block in one target pass.
-    \item[KV rollback] Keep the accepted prefix in both caches.
-  \end{description}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      {\color{inkblue}Cached AR and cached SD}\par\smallskip
+      {\small Both reuse a KV cache, so no step recomputes the prefix.}\par\medskip
+      {\color{inkblue}KV rollback}\par\smallskip
+      {\small Rejected tokens are sliced out of both caches, with no recomputation.}\par\medskip
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      \centering
+      \begin{tikzpicture}[
+          tok/.style={draw=none,fill=slideblue,minimum width=8.5mm,minimum height=5mm,
+            inner sep=0pt,font=\scriptsize},
+          dtok/.style={tok,fill=warm!25},
+          lab/.style={font=\scriptsize\bfseries,anchor=east},
+          note/.style={font=\scriptsize,text=muted,anchor=west}]
+        \node[font=\scriptsize,text=muted,anchor=west] at (-1.1,2.25) {Prefix: \textit{The cat sat}};
+        \node[lab] at (-0.55,1.5) {AR};
+        \foreach \w [count=\i] in {on,the,mat}
+          \node[tok] at ({(\i-1)*0.95},1.5) {\w};
+        \node[note] at (2.5,1.5) {3 target passes};
+        \node[lab] at (-0.55,0.5) {SD};
+        \foreach \w [count=\i] in {on,the,roof}
+          \node[dtok] at ({(\i-1)*0.95},0.5) {\w};
+        \node[note] at (2.5,0.5) {draft guesses};
+        \foreach \i in {1,2}
+          \node[text=inkblue] at ({(\i-1)*0.95},-0.05) {$\checkmark$};
+        \node[text=warm] at (1.9,-0.05) {$\times$};
+        \node[note,text=inkblue] at (2.5,-0.05) {1 target pass};
+        \node[tok] at (1.9,-0.6) {mat};
+        \node[note] at (2.5,-0.6) {correction};
+        \node[font=\scriptsize,text=muted,anchor=west] at (-1.1,-1.1) {``roof'' is rolled back from both caches};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
 
-  \vspace{3mm}
+  \vspace{5mm}
   \small RTX 2060 \quad $\cdot$ \quad Batch size 1 \quad $\cdot$ \quad FP16 weights, FP32 probabilities
 
   \smallskip
@@ -344,8 +372,9 @@
     case in the same generation loop. For speculative decoding we keep one
     cache per model. The draft builds the block sequentially and the target
     evaluates it in one causal pass. After a rejection, we slice both
-    caches back to the accepted prefix. The next pass consumes the
-    correction.
+    caches back to the accepted prefix: in Mattia's example, \emph{roof}
+    is already in both caches, so we cut it out instead of recomputing.
+    The next pass consumes the correction.
 
     The timing includes prefill for both models, sampling and cache handling.
     We synchronize CUDA at the timing boundaries. Loading and warm-up happen
@@ -362,7 +391,7 @@
   Test $\gamma\in\{1,2,4,8\}$ on WikiText-2.
 
   \vspace{3mm}
-  {\centering\small Illustrative distributions\par}
+  {\centering\small Toy example\par}
   \smallskip
 
   \pgfplotsset{
@@ -442,9 +471,14 @@
     \includegraphics[width=\linewidth]{exp1_speedup_gamma.pdf}
   \end{minipage}
 
-  \vspace{2mm}
-  \textbf{$1.35\times$ over cached AR} at $\tau=1,\ \gamma=2$
-  \quad $\cdot$ \quad 95\% CI $[1.33,1.37]$
+  \vspace{1mm}
+  \begin{itemize}
+    \setlength{\itemsep}{0.5mm}
+    \small
+    \item Overlap peaks at $\tau=1$ in all 24 articles: the draft is already matched.
+    \item Best: \textbf{$1.35\times$ over cached AR} at $\tau=1,\ \gamma=2$ (95\% CI $[1.33,1.37]$).
+    \item Longer blocks call the target less, but the draft cost erases the speedup.
+  \end{itemize}
 
   \note{\textbf{Joao \quad 6:30--7:30}\par
     On the left we score the draft and target on the same target-generated
